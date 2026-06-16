@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Travis · Portfolio</title>
+<style>
+:root{
+  --bg:#07090F; --panel:#111520; --soft:#171E2E; --line:#1E2840;
+  --text:#E8EDF7; --dim:#7A8599; --faint:#3E4A5E;
+  --gold:#F2B23E; --gold-a:rgba(242,178,62,0.13); --gold-b:rgba(242,178,62,0.35);
+  --green:#3DDC84; --green-a:rgba(61,220,132,0.12);
+  --red:#FF5A5A; --red-a:rgba(255,90,90,0.12);
+  --blue:#5B9DFF; --blue-a:rgba(91,157,255,0.12);
+  --purple:#A78BFA;
+  --mono:'SF Mono',ui-monospace,Menlo,monospace;
+  --sans:-apple-system,'SF Pro Display','Segoe UI',sans-serif;
+  --r:14px; --r-sm:10px;
+  --safe-bottom:env(safe-area-inset-bottom,20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overscroll-behavior:none;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;
+  padding-bottom:calc(70px + var(--safe-bottom));}
+.app{max-width:430px;margin:0 auto;}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  background:rgba(10,12,20,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);padding:10px 0 calc(10px + var(--safe-bottom));
+  display:flex;z-index:100;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;color:var(--faint);font-family:var(--sans);font-size:9px;
+  font-weight:500;letter-spacing:.02em;cursor:pointer;padding:2px 0;}
+.nav-btn.active{color:var(--gold);}
+.nav-icon{font-size:18px;line-height:1;}
+
+/* HEADER */
+.page-header{padding:54px 16px 12px;display:flex;justify-content:space-between;align-items:flex-end;}
+.page-title{font-size:28px;font-weight:700;letter-spacing:-.02em;}
+.page-sub{font-size:12px;color:var(--dim);margin-top:2px;}
+.refresh-btn{background:var(--soft);border:1px solid var(--line);color:var(--dim);
+  border-radius:20px;padding:6px 12px;font-size:12px;font-family:var(--sans);cursor:pointer;}
+
+/* SECTIONS */
+.section{padding:0 14px;margin-bottom:12px;}
+.sect-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;padding:0 2px;margin-bottom:8px;}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px;margin-bottom:10px;}
+.card-sm{padding:10px 12px;}
+
+/* HERO CARD */
+.hero{background:linear-gradient(135deg,#0F1623 0%,#131B2E 100%);
+  border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 14px 14px;}
+.hero-total{font-family:var(--mono);font-size:36px;font-weight:700;letter-spacing:-.02em;}
+.hero-row{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap;}
+.hero-stat{flex:1;min-width:80px;}
+.h-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600;}
+.h-val{font-family:var(--mono);font-size:15px;font-weight:600;margin-top:2px;}
+
+/* PROGRESS BAR */
+.prog-track{height:6px;background:#0A0D14;border-radius:99px;overflow:hidden;margin-top:10px;}
+.prog-fill{height:100%;border-radius:99px;transition:width .5s ease;}
+
+/* COIN ROW */
+.coin-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.coin-row:last-child{border-bottom:none;padding-bottom:0;}
+.coin-dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;flex-shrink:0;}
+.coin-info{flex:1;min-width:0;}
+.coin-name{font-weight:600;font-size:14px;}
+.coin-sub{font-size:11px;color:var(--dim);font-family:var(--mono);margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.coin-right{text-align:right;flex-shrink:0;}
+.coin-val{font-family:var(--mono);font-size:14px;font-weight:600;}
+.coin-pl{font-family:var(--mono);font-size:11px;margin-top:1px;}
+.green{color:var(--green)} .red{color:var(--red)} .gold{color:var(--gold)} .blue{color:var(--blue)}
+
+/* STOCK ROW */
+.stock-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
+.stock-row:last-child{border-bottom:none;}
+.stock-badge{width:36px;height:36px;border-radius:10px;background:var(--soft);
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  font-family:var(--mono);font-weight:700;color:var(--dim);flex-shrink:0;}
+
+/* TABS inside page */
+.inner-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.inner-tabs::-webkit-scrollbar{display:none;}
+.itab{background:var(--soft);border:1px solid var(--line);color:var(--dim);
+  border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;
+  white-space:nowrap;cursor:pointer;font-family:var(--sans);}
+.itab.active{background:var(--gold-a);color:var(--gold);border-color:var(--gold-b);}
+
+/* INPUTS */
+input[type=number],input[type=text],select{
+  background:#0A0D14;border:1px solid var(--line);border-radius:8px;
+  color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 10px;
+  outline:none;width:100%;-webkit-appearance:none;}
+input[type=range]{width:100%;accent-color:var(--gold);margin:6px 0;}
+.field-label{font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;
+  font-weight:600;margin-bottom:4px;}
+.field{margin-bottom:10px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:10px;padding:12px;font-family:var(--sans);
+  font-size:14px;font-weight:600;cursor:pointer;width:100%;text-align:center;}
+.btn-gold{background:var(--gold);color:#0A0D14;}
+.btn-soft{background:var(--soft);border:1px solid var(--line);color:var(--text);}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;width:auto;}
+.btn-red{background:var(--red-a);border:1px solid rgba(255,90,90,.3);color:var(--red);}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);
+  border:1px solid var(--line);border-radius:20px;padding:4px 10px;
+  font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;}
+.chip.active{background:var(--gold-a);color:var(--gold);border-color:var(--gold-b);}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+
+/* STATUS DOT */
+.status-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);padding:0 14px;margin-bottom:8px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--faint);flex-shrink:0;}
+.dot.live{background:var(--green);}  .dot.err{background:var(--gold);}
+
+/* SELL PLAN ROWS */
+.sell-plan-row{display:flex;align-items:flex-end;gap:8px;padding:10px;
+  background:var(--soft);border-radius:10px;margin-bottom:8px;}
+.sp-coin{width:44px;}
+.sp-grow{flex:1;}
+.x-btn{background:transparent;border:1px solid var(--line);color:var(--faint);
+  border-radius:6px;padding:5px 8px;font-size:12px;cursor:pointer;flex-shrink:0;font-family:var(--mono);}
+
+/* PROJ CANVAS */
+canvas{width:100%;border-radius:10px;}
+
+/* ALLOC SLIDER */
+.alloc-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.alloc-name{font-size:13px;font-weight:600;width:50px;flex-shrink:0;}
+.alloc-pct{font-family:var(--mono);font-size:12px;color:var(--gold);width:34px;text-align:right;flex-shrink:0;}
+.alloc-bar-track{flex:1;height:6px;background:#0A0D14;border-radius:99px;overflow:hidden;}
+.alloc-bar-fill{height:100%;border-radius:99px;transition:width .3s;}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--line);margin:12px 0;}
+
+/* TOAST */
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);
+  background:var(--green);color:#07090F;border-radius:20px;padding:8px 18px;
+  font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:200;}
+.toast.show{opacity:1;}
+
+/* PAGES */
+.page{display:none;} .page.active{display:block;}
+
+/* MONO STAT */
+.mono-stat{font-family:var(--mono);font-size:22px;font-weight:700;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.stat-cell{background:var(--soft);border-radius:10px;padding:10px 12px;}
+
+/* RECOVERY BAR */
+.rec-bar{height:10px;background:#0A0D14;border-radius:99px;overflow:hidden;
+  border:1px solid var(--line);margin:8px 0 4px;}
+.rec-fill{height:100%;background:linear-gradient(90deg,var(--gold),#FFD98A);
+  border-radius:99px;transition:width .6s ease;}
+
+/* SCROLLABLE CONTENT */
+.scroll-content{overflow-y:auto;height:calc(100vh - 70px - var(--safe-bottom));}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="scroll-content" id="scrollArea">
+
+<!-- ========== PAGE: OVERVIEW ========== -->
+<div class="page active" id="page-overview">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Overview</div>
+      <div class="page-sub" id="ov-sub">Loading prices…</div>
+    </div>
+    <button class="refresh-btn" onclick="fetchAll()">↻</button>
+  </div>
+  <div class="status-row"><div class="dot" id="statusDot"></div><span id="statusTxt">Fetching live prices…</span></div>
+  <div id="overview-content"></div>
+</div>
+
+
+<!-- ========== PAGE: INVEST ========== -->
+<div class="page" id="page-invest">
+  <div class="page-header">
+    <div><div class="page-title">Investments</div><div class="page-sub">Stocks · Crypto · Metals · Retirement</div></div>
+  </div>
+  <div class="section">
+    <div class="inner-tabs">
+      <button class="itab active" onclick="investTab('crypto',this)">⬡ Crypto</button>
+      <button class="itab" onclick="investTab('roth',this)">Roth IRA</button>
+      <button class="itab" onclick="investTab('r457',this)">Roth 457</button>
+      <button class="itab" onclick="investTab('a401',this)">401a</button>
+      <button class="itab" onclick="investTab('brokerage',this)">Brokerage</button>
+    </div>
+    <div class="inner-tabs" style="margin-top:-6px">
+      <button class="itab" onclick="investTab('metals',this)">⚜️ Gold &amp; Silver</button>
+      <button class="itab" onclick="investTab('allocate',this)">📊 Allocator</button>
+    </div>
+    <div id="invest-content"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: PROJECTIONS ========== -->
+<div class="page" id="page-proj">
+  <div class="page-header">
+    <div><div class="page-title">Projections</div><div class="page-sub">All accounts · To age 100</div></div>
+  </div>
+  <div class="section">
+    <div id="proj-content"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: BUDGET ========== -->
+<div class="page" id="page-budget">
+  <div class="page-header">
+    <div><div class="page-title">Budget</div><div class="page-sub">Income · Expenses · Savings</div></div>
+  </div>
+  <div class="section" id="budget-content"></div>
+</div>
+
+<!-- ========== PAGE: CREDIT & CASH ========== -->
+<div class="page" id="page-credit">
+  <div class="page-header">
+    <div><div class="page-title">Credit & Cash</div><div class="page-sub">Cards · Checking · Mortgage · Vehicles</div></div>
+  </div>
+  <div class="section">
+    <div class="inner-tabs">
+      <button class="itab active" onclick="creditTab('cards',this)">Cards</button>
+      <button class="itab" onclick="creditTab('checking',this)">Checking</button>
+      <button class="itab" onclick="creditTab('mortgage',this)">Mortgage</button>
+      <button class="itab" onclick="creditTab('vehicles',this)">Vehicles</button>
+      <button class="itab" onclick="creditTab('networth',this)">Net Worth</button>
+    </div>
+    <div id="credit-content"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: GOALS ========== -->
+<div class="page" id="page-goals">
+  <div class="page-header">
+    <div><div class="page-title">Goals</div><div class="page-sub">Recovery · Portfolio · Retirement income</div></div>
+  </div>
+  <div class="section">
+    <div class="inner-tabs">
+      <button class="itab active" onclick="goalsTab('crypto',this)">Crypto</button>
+      <button class="itab" onclick="goalsTab('age40',this)">Goals</button>
+      <button class="itab" onclick="goalsTab('va',this)">VA</button>
+      <button class="itab" onclick="goalsTab('income',this)">Income</button>
+      <button class="itab" onclick="goalsTab('ssdi',this)">SS/SSDI</button>
+      <button class="itab" onclick="goalsTab('cerf',this)">CERF</button>
+    </div>
+    <div id="goals-content"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: SETTINGS ========== -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <div><div class="page-title">Settings</div><div class="page-sub">Data & preferences</div></div>
+  </div>
+  <div class="section" id="settings-content"></div>
+</div>
+
+</div><!-- scroll-content -->
+
+<!-- NAV BAR -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="gotoPage('overview',this)"><span class="nav-icon">◎</span>Overview</button>
+  <button class="nav-btn" onclick="gotoPage('invest',this)"><span class="nav-icon">📈</span>Invest</button>
+  <button class="nav-btn" onclick="gotoPage('proj',this)"><span class="nav-icon">📊</span>Proj</button>
+  <button class="nav-btn" onclick="gotoPage('budget',this)"><span class="nav-icon">💰</span>Budget</button>
+  <button class="nav-btn" onclick="gotoPage('credit',this)"><span class="nav-icon">💳</span>Credit</button>
+  <button class="nav-btn" onclick="gotoPage('goals',this)"><span class="nav-icon">🎯</span>Goals</button>
+  <button class="nav-btn" onclick="gotoPage('settings',this)"><span class="nav-icon">⚙</span>More</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+//<![CDATA[
+const COINS=[
+  {id:'btc',gecko:'bitcoin',    label:'BTC',name:'Bitcoin', color:'#F7931A',stakable:false},
+  {id:'eth',gecko:'ethereum',   label:'ETH',name:'Ethereum',color:'#8C9EFF',stakable:true},
+  {id:'xrp',gecko:'ripple',     label:'XRP',name:'XRP',     color:'#4FC3F7',stakable:false},
+  {id:'sol',gecko:'solana',     label:'SOL',name:'Solana',  color:'#B388FF',stakable:true},
+];
+const STOCKS_ROTH=[
+  {id:'schd',ticker:'SCHD',name:'Schwab US Dividend',color:'#3DDC84',role:'Income',desc:'60% target'},
+  {id:'dgro',ticker:'DGRO',name:'iShares Div Growth', color:'#5B9DFF',role:'Growth-Inc',desc:'40% target'},
+];
+const STOCKS_BROK=[
+  {id:'sgov',ticker:'SGOV',name:'iShares 0-3M T-Bill', color:'#F2B23E',role:'Emergency Fund',desc:'Cash equiv'},
+  {id:'schg',ticker:'SCHG',name:'Schwab US Large Growth',color:'#A78BFA',role:'Growth',desc:'$200/mo'},
+  {id:'spcx',ticker:'SPCX',name:'SpaceX',               color:'#E0E0E0',role:'Speculative',desc:'IPO hold'},
+];
+const STOCK_FALLBACK={schd:28.5,dgro:22.8,sgov:100.5,schg:95.2,spcx:206.0};
+
+let S={
+  crypto:{
+    btc:{amount:0.03816834,   avgCost:76007.00, apr:0},
+    eth:{amount:1.085145237,  avgCost:2346.81,  apr:2.22},
+    xrp:{amount:1531.919561,  avgCost:1.493,    apr:0},
+    sol:{amount:11.351586235, avgCost:116.30,   apr:4.22},
+  },
+  stocks:{
+    schd:{shares:103.72, avgCost:26.10},
+    dgro:{shares:27.35,  avgCost:19.50},
+    sgov:{shares:20.07,  avgCost:100.10},
+    schg:{shares:8.20,   avgCost:72.40},
+    spcx:{shares:1,      avgCost:135.00},
+  },
+  sellRows:[{coin:'xrp',amount:1431.92,price:2.5}],
+  proj:{
+    crypto:{years:3,targets:{
+      btc:{bear:55000,base:90000,bull:150000},
+      eth:{bear:1400, base:3500, bull:8000},
+      xrp:{bear:0.80, base:2.50, bull:6.00},
+      sol:{bear:50,   base:180,  bull:400},
+    }},
+    stocks:{years:10,rate:{roth:8,brok:7,r457:7,a401:7},
+      phases:{
+        roth:{stopContribYear:0, withdrawYear:0, withdrawMonthly:0},
+        brok:{stopContribYear:0, withdrawYear:0, withdrawMonthly:0},
+        r457:{stopContribYear:0, withdrawYear:0, withdrawMonthly:0},
+        a401:{stopContribYear:0, withdrawYear:0, withdrawMonthly:0},
+      }
+    },
+  },
+  stakeYears:1,
+  whatif:{btc:'',eth:'',xrp:'',sol:''},
+  monthlyRoth:625,
+  monthlyBrok:400,
+  roth457:{balance:6034.62, biweekly:300, rate:7},
+  plan401a:{balance:5283.93, biweekly:16, annualMatch:842, rate:7},
+  goals:{
+    cryptoMoonshot:100,
+    customGoals:[
+      {label:'Age 40 Portfolio (Roth IRA + Brokerage)',targetAge:40,minAmount:65000,maxAmount:115000,excludeAccounts:['crypto','r457','a401']},
+    ],
+    fiAge:48,
+    va:{current:4303.65,cola:2.8,cola2027:4,phaseouts:[{age:40,amount:110},{age:42,amount:110},{age:44,amount:110}]},
+    ss:{
+      type:'ssdi',  // 'ssdi' | 'ss62' | 'ss67' | 'custom'
+      drawAge:48,
+      pia:2412,
+      approved:false,
+      customAmount:0,
+      note:'SSDI if approved when I stop working',
+    },
+    cerf:{draws:0,pension:1800,pensionAge:56},
+    roth457:{biweekly:300},
+    customIncome:[],
+  },
+  allocMode:'roth',
+  allocDeposit:300,
+  allocSplit:{schd:60,dgro:40},
+  allocBrok:{sgov:50,schg:50},
+  customStocksRoth:[],   // {id, ticker, name, shares, avgCost, color}
+  customStocksBrok:[],   // {id, ticker, name, shares, avgCost, color}
+  customCoins:[],        // {id, label, name, amount, avgCost, apr, color}
+  creditCards:[
+    {id:'apple',   name:'Apple Card',          issuer:'Apple / Goldman Sachs', balance:4128.50, limit:8000,  color:'#E8E8E8', apr:0},
+    {id:'capone1', name:'Capital One Quicksilver', issuer:'Capital One',       balance:1262.58, limit:18000, color:'#C41230', apr:0},
+    {id:'capone2', name:'Capital One Savor',    issuer:'Capital One',          balance:0,       limit:3000,  color:'#B8860B', apr:0},
+  ],
+  checking:[
+    {id:'usb9164', name:'US Bank Checking 9164', lastFour:'9164', balance:18.79},
+    {id:'usb9198', name:'US Bank Checking 9198', lastFour:'9198', balance:1241.82},
+  ],
+  mortgage:{
+    balance:575000,
+    homeValue:750000,
+    monthlyPayment:3570.60,
+    apr:4.875,
+    label:'Primary Residence',
+  },
+  vehicles:[
+    {id:'ranger',  name:'Ford Ranger',          value:10000, payment:0, apr:0},
+    {id:'caravan', name:'Dodge Grand Caravan',  value:15000, payment:0, apr:0},
+  ],
+  budget:{
+    income:{
+      va:4303.62,
+      workBiweekly:1441,
+      custom:[],
+    },
+    expenses:{
+      mortgage:{label:'Mortgage',amount:3570.60,category:'housing',fixed:true},
+      electric:{label:'Electric',amount:0,category:'utilities',fixed:false},
+      carInsurance:{label:'Car Insurance',amount:0,category:'insurance',fixed:false},
+      groceries:{label:'Groceries',amount:0,category:'food',fixed:false},
+      cellPhone:{label:'Cell Phone',amount:0,category:'utilities',fixed:false},
+      subscriptions:{label:'Subscriptions',amount:0,category:'entertainment',fixed:false},
+      misc:{label:'Miscellaneous',amount:0,category:'misc',fixed:false},
+    },
+    savings:{
+      cryptoMonthly:0,
+      emergencyMonthly:0,
+      rothActual:0,
+      brokActual:0,
+      custom:[],
+    },
+    customExpenses:[],
+  },
+  preciousMetals:[
+    {id:'gold',   name:'Gold',   symbol:'XAU', oz:5,   avgCostOz:0, color:'#F2B23E', icon:'🥇'},
+    {id:'silver', name:'Silver', symbol:'XAG', oz:5,   avgCostOz:0, color:'#C0C0C0', icon:'🥈'},
+  ],
+};
+
+let liveCrypto={}, liveStocks={}, change24h={}, stockChange24h={}, stockOverrides={},
+    liveMetals={gold:4356.62, silver:70.57}, metalChange24h={gold:0, silver:0},
+    metalStatus='fallback',
+    priceStatus='loading', stockPriceStatus='loading';
+let cryptoTabActive='positions', stockTabActive='roth', creditTabActive='cards',
+    investTabActive='crypto', goalsTabActive='crypto';
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+async function loadState(){
+  try{
+    const r=await window.storage.get('travis-finance-v2');
+    if(r&&r.value){const s=JSON.parse(r.value);Object.assign(S,s);}
+  }catch(e){}
+}
+let saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    try{await window.storage.set('travis-finance-v2',JSON.stringify(S));}catch(e){}
+  },600);
+}
+
+// ============================================================
+// FORMAT HELPERS
+// ============================================================
+const f$=(n,d)=>{
+  if(n==null||isNaN(n))return'—';
+  const dec=d!=null?d:(Math.abs(n)<10?3:Math.abs(n)<1000?2:0);
+  return n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:dec,maximumFractionDigits:dec});
+};
+const fn=(n,d=4)=>(n==null||isNaN(n))?'—':n.toLocaleString('en-US',{maximumFractionDigits:d});
+const fp=(n)=>(n==null||isNaN(n))?'—':`${n>=0?'+':''}${n.toFixed(2)}%`;
+const fpp=(n)=>(n==null||isNaN(n))?'—':`${n>=0?'+':''}${n.toFixed(1)}%`;
+const clr=(n)=>n>=0?'green':'red';
+
+// ============================================================
+// PRICE FETCHING
+// ============================================================
+async function fetchAll(){
+  setStatus('loading');
+  await Promise.all([fetchCrypto(),fetchStocks(),fetchMetals()]);
+  renderAll();
+}
+
+async function fetchMetals(){
+  // Use Claude API to fetch live gold and silver spot prices
+  try{
+    const prompt=`Return ONLY a valid JSON object with current gold and silver spot prices and 24h percent change. Use this exact format:
+{"gold":{"price":4356.62,"change24h":0.85},"silver":{"price":70.57,"change24h":1.20}}
+Use the most current real spot prices. Return only the JSON with no markdown.`;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:200,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    if(!res.ok)throw new Error('api error');
+    const data=await res.json();
+    const text=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const clean=text.replace(/```json|```/g,'').trim();
+    const prices=JSON.parse(clean);
+    if(prices.gold?.price){liveMetals.gold=prices.gold.price;metalChange24h.gold=prices.gold.change24h||0;}
+    if(prices.silver?.price){liveMetals.silver=prices.silver.price;metalChange24h.silver=prices.silver.change24h||0;}
+    metalStatus='live';
+  }catch(e){
+    metalStatus='fallback';
+  }
+}
+
+async function fetchCrypto(){
+  const geckoIds=COINS.map(c=>c.gecko).join(',');
+  // Try CoinGecko with explicit 24h change field
+  const urls=[
+    `https://api.coingecko.com/api/v3/simple/price?ids=${geckoIds}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=false&include_last_updated_at=false`,
+    `https://api.coingecko.com/api/v3/simple/price?ids=${geckoIds}&vs_currencies=usd&include_24hr_change=true`,
+  ];
+  let fetched=false;
+  for(const url of urls){
+    try{
+      const r=await fetch(url,{headers:{'Accept':'application/json'}});
+      if(!r.ok) continue;
+      const d=await r.json();
+      let gotData=false;
+      COINS.forEach(c=>{
+        const entry=d[c.gecko];
+        if(entry&&entry.usd){
+          liveCrypto[c.id]=entry.usd;
+          // CoinGecko returns usd_24h_change as a percentage already
+          if(entry.usd_24h_change!=null){
+            change24h[c.id]=entry.usd_24h_change;
+          }
+          gotData=true;
+        }
+      });
+      if(gotData){fetched=true;priceStatus='live';break;}
+    }catch(e){continue;}
+  }
+  // Fallback: use last known prices, keep existing change24h if we have it
+  if(!fetched){
+    COINS.forEach(c=>{
+      if(!liveCrypto[c.id])liveCrypto[c.id]={btc:63773,eth:1667,xrp:1.131,sol:67.46}[c.id];
+      // seed fallback 24h% so overview never shows blank — user can see it's stale
+      if(change24h[c.id]==null)change24h[c.id]=0;
+    });
+    priceStatus='fallback';
+  }
+}
+
+async function fetchStocks(){
+  const tickers=[...STOCKS_ROTH,...STOCKS_BROK];
+  // Use Claude API to fetch prices server-side — bypasses all CORS issues
+  try{
+    const prompt=`Return ONLY a valid JSON object (no markdown, no explanation) with current stock prices and 24h percent change for these tickers: ${tickers.map(t=>t.ticker).join(', ')}.
+Use this exact format:
+{"SCHD":{"price":28.50,"change24h":-0.32},"DGRO":{"price":22.80,"change24h":0.15},"SGOV":{"price":100.50,"change24h":0.01},"SCHG":{"price":95.20,"change24h":-0.88},"SPCX":{"price":206.19,"change24h":7.11}}
+Use the most current real market prices you can access. Return only the JSON.`;
+
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:300,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    if(!res.ok)throw new Error('api error');
+    const data=await res.json();
+    // extract text from response blocks
+    const text=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const clean=text.replace(/```json|```/g,'').trim();
+    const prices=JSON.parse(clean);
+    tickers.forEach(s=>{
+      const d=prices[s.ticker];
+      if(d&&d.price&&d.price>0){
+        liveStocks[s.id]=d.price;
+        stockChange24h[s.id]=d.change24h||0;
+      }
+    });
+    stockPriceStatus='live';
+  }catch(e){
+    // fallback to last known prices
+    tickers.forEach(s=>{if(!liveStocks[s.id])liveStocks[s.id]=STOCK_FALLBACK[s.id];});
+    stockPriceStatus='fallback';
+  }
+}
+
+function setStatus(st){
+  const dot=document.getElementById('statusDot');
+  const txt=document.getElementById('statusTxt');
+  if(!dot)return;
+  const bothLive=priceStatus==='live'&&stockPriceStatus==='live';
+  const anyFallback=priceStatus==='fallback'||stockPriceStatus==='fallback';
+  if(bothLive){dot.className='dot live';txt.textContent=`Live · crypto + stocks — ${new Date().toLocaleTimeString()}`;}
+  else if(anyFallback){dot.className='dot err';
+    const which=priceStatus==='fallback'&&stockPriceStatus==='fallback'?'crypto + stocks':priceStatus==='fallback'?'crypto':'stocks';
+    txt.textContent=`${which} using last known prices — tap ↻`;}
+  else{dot.className='dot';txt.textContent='Fetching prices…';}
+  const sub=document.getElementById('ov-sub');
+  if(sub)sub.textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+}
+
+function cp(id){return liveCrypto[id]||{btc:63773,eth:1667,xrp:1.131,sol:67.46}[id]||0;}
+function sp(id){
+  if(stockOverrides[id]!==undefined&&stockOverrides[id]!=='')return Number(stockOverrides[id]);
+  return liveStocks[id]||STOCK_FALLBACK[id]||0;
+}
+
+// ============================================================
+// COMPUTE TOTALS
+// ============================================================
+function computeCrypto(){
+  const base=COINS.map(c=>{
+    const h=S.crypto[c.id],price=cp(c.id);
+    const invested=h.amount*h.avgCost,value=h.amount*price;
+    const pl=value-invested,plPct=invested>0?(pl/invested)*100:0;
+    const yearlyCoins=c.stakable?h.amount*((h.apr||0)/100):0;
+    return{...c,h,price,invested,value,pl,plPct,yearlyCoins};
+  });
+  const custom=(S.customCoins||[]).map(c=>{
+    const price=c.manualPrice||0;
+    const invested=c.amount*c.avgCost,value=c.amount*price;
+    const pl=value-invested,plPct=invested>0?(pl/invested)*100:0;
+    return{...c,h:{amount:c.amount,avgCost:c.avgCost,apr:0},price,invested,value,pl,plPct,yearlyCoins:0,isCustom:true};
+  });
+  return[...base,...custom];
+}
+function computeRoth(){
+  const base=STOCKS_ROTH.map(s=>{
+    const h=S.stocks[s.id],price=sp(s.id);
+    const invested=h.shares*h.avgCost,value=h.shares*price;
+    return{...s,h,price,invested,value,pl:value-invested,plPct:((value-invested)/invested)*100};
+  });
+  const custom=(S.customStocksRoth||[]).map(s=>{
+    const price=stockOverrides[s.id]||liveStocks[s.id]||s.manualPrice||0;
+    const invested=s.shares*s.avgCost,value=s.shares*price;
+    return{...s,h:{shares:s.shares,avgCost:s.avgCost},price,invested,value,
+      pl:value-invested,plPct:invested>0?((value-invested)/invested)*100:0,isCustom:true};
+  });
+  return[...base,...custom];
+}
+function computeBrok(){
+  const base=STOCKS_BROK.map(s=>{
+    const h=S.stocks[s.id],price=sp(s.id);
+    const invested=h.shares*h.avgCost,value=h.shares*price;
+    return{...s,h,price,invested,value,pl:value-invested,plPct:((value-invested)/invested)*100};
+  });
+  const custom=(S.customStocksBrok||[]).map(s=>{
+    const price=stockOverrides[s.id]||liveStocks[s.id]||s.manualPrice||0;
+    const invested=s.shares*s.avgCost,value=s.shares*price;
+    return{...s,h:{shares:s.shares,avgCost:s.avgCost},price,invested,value,
+      pl:value-invested,plPct:invested>0?((value-invested)/invested)*100:0,isCustom:true};
+  });
+  return[...base,...custom];
+}
+
+// ============================================================
+// RENDER ALL — called after any data change or price refresh
+// ============================================================
+function renderAll(){
+  setStatus(priceStatus);
+  renderOverview();
+  const active=id=>document.getElementById('page-'+id)?.classList.contains('active');
+  if(active('invest'))   renderInvestPage();
+  if(active('proj'))     renderProjPage();
+  if(active('budget'))   renderBudgetPage();
+  if(active('credit'))   renderCreditPage();
+  if(active('goals'))    renderGoalsPage();
+  if(active('settings')) renderSettings();
+}
+
+// ============================================================
+// OVERVIEW — net worth hero + summary tiles + mini breakdowns
+// ============================================================
+function computeNetWorth(){
+  const cr=computeCrypto(),ro=computeRoth(),br=computeBrok();
+  const metals=S.preciousMetals||[];
+  const mort=S.mortgage||{balance:575000,homeValue:750000};
+  const vehicles=S.vehicles||[];
+  const checking=S.checking||[];
+  const cards=S.creditCards||[];
+  const r457=(S.roth457&&S.roth457.balance)||0;
+  const a401=(S.plan401a&&S.plan401a.balance)||0;
+  const metalVal=metals.reduce((s,m)=>s+(m.oz*(liveMetals[m.id]||0)),0);
+  const investVal=cr.reduce((s,r)=>s+r.value,0)+ro.reduce((s,r)=>s+r.value,0)+br.reduce((s,r)=>s+r.value,0)+r457+a401+metalVal;
+  const investInv=cr.reduce((s,r)=>s+r.invested,0)+ro.reduce((s,r)=>s+r.invested,0)+br.reduce((s,r)=>s+r.invested,0)+r457+a401;
+  const homeValue=mort.homeValue||0;
+  const homeEquity=Math.max(homeValue-mort.balance,0);
+  const vehicleVal=vehicles.reduce((s,v)=>s+v.value,0);
+  const cash=checking.reduce((s,a)=>s+a.balance,0);
+  const cardDebt=cards.reduce((s,c)=>s+c.balance,0);
+  const cardLimit=cards.reduce((s,c)=>s+c.limit,0);
+  // Assets: full home value (not just equity) + everything else
+  const totalAssets=investVal+homeValue+vehicleVal+cash;
+  // Liabilities: mortgage balance + credit card debt
+  const totalLiab=mort.balance+cardDebt;
+  const netWorth=totalAssets-totalLiab;
+  return{cr,ro,br,r457,a401,metalVal,metals,mort,vehicles,checking,cards,
+    investVal,investInv,homeEquity,homeValue,vehicleVal,cash,
+    totalAssets,totalLiab,netWorth,cardDebt,cardLimit};
+}
+
+function renderOverview(){
+  const el=document.getElementById('overview-content');
+  if(!el)return;
+  const d=computeNetWorth();
+  const plInvest=d.investVal-d.investInv;
+  const plPct=d.investInv>0?(plInvest/d.investInv)*100:0;
+  const utilPct=d.cardLimit>0?(d.cardDebt/d.cardLimit)*100:0;
+  const utilColor=utilPct<30?'var(--green)':utilPct<50?'var(--gold)':'var(--red)';
+
+  el.innerHTML=`
+  <!-- NET WORTH HERO -->
+  <div class="hero" style="margin:12px 16px 0">
+    <div class="h-label" style="margin-bottom:4px">Total Net Worth</div>
+    <div class="hero-total" style="font-size:38px">${f$(d.netWorth,0)}</div>
+    <div class="hero-row" style="margin-top:10px">
+      <div class="hero-stat"><div class="h-label">Assets</div><div class="h-val green">${f$(d.totalAssets,0)}</div></div>
+      <div class="hero-stat"><div class="h-label">Liabilities</div><div class="h-val red">−${f$(d.totalLiab,0)}</div></div>
+      <div class="hero-stat"><div class="h-label">Home equity</div><div class="h-val gold">${f$(d.homeEquity,0)}</div></div>
+    </div>
+  </div>
+
+  <!-- SUMMARY TILES — 2x2 grid -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0">
+
+    <!-- Portfolio tile -->
+    <div class="card" style="margin:0;cursor:pointer" onclick="gotoPage('invest',document.querySelector('.nav-btn:nth-child(2)'))">
+      <div style="font-size:10px;color:var(--faint);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">📈 Portfolio</div>
+      <div style="font-family:var(--mono);font-weight:700;font-size:20px;color:var(--green)">${f$(d.investVal,0)}</div>
+      <div style="font-size:11px;font-family:var(--mono);margin-top:3px" class="${clr(plInvest)}">${plInvest>=0?'+':''}${f$(plInvest,0)} (${fpp(plPct)})</div>
+      <div style="font-size:10px;color:var(--faint);margin-top:4px">Invested ${f$(d.investInv,0)}</div>
+    </div>
+
+    <!-- Credit tile -->
+    <div class="card" style="margin:0;cursor:pointer" onclick="gotoPage('credit',document.querySelector('.nav-btn:nth-child(5)'))">
+      <div style="font-size:10px;color:var(--faint);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">💳 Credit</div>
+      <div style="font-family:var(--mono);font-weight:700;font-size:20px;color:${d.cardDebt>0?'var(--red)':'var(--green)'}">${f$(d.cardDebt,2)}</div>
+      <div style="font-size:11px;color:${utilColor};margin-top:3px;font-weight:600">${utilPct.toFixed(1)}% utilized</div>
+      <div class="prog-track" style="margin-top:6px;height:4px"><div class="prog-fill" style="width:${Math.min(utilPct,100)}%;background:${utilColor};height:4px"></div></div>
+      <div style="font-size:10px;color:var(--faint);margin-top:3px">${f$(d.cardLimit-d.cardDebt,0)} available</div>
+    </div>
+
+    <!-- Precious metals tile -->
+    <div class="card" style="margin:0;cursor:pointer" onclick="gotoPage('invest',document.querySelector('.nav-btn:nth-child(2)'))">
+      <div style="font-size:10px;color:var(--faint);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">⚜️ Metals</div>
+      <div style="font-family:var(--mono);font-weight:700;font-size:20px;color:var(--gold)">${f$(d.metalVal,2)}</div>
+      ${d.metals.map(m=>`<div style="font-size:11px;color:var(--dim);margin-top:3px">${m.icon} ${fn(m.oz,2)} oz ${m.name} @ ${f$(liveMetals[m.id]||0,0)}</div>`).join('')}
+    </div>
+
+    <!-- Cash tile -->
+    <div class="card" style="margin:0;cursor:pointer" onclick="gotoPage('credit',document.querySelector('.nav-btn:nth-child(5)'))">
+      <div style="font-size:10px;color:var(--faint);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">💵 Cash</div>
+      <div style="font-family:var(--mono);font-weight:700;font-size:20px;color:var(--green)">${f$(d.cash,2)}</div>
+      ${(d.checking||[]).map(a=>`<div style="font-size:11px;color:var(--dim);margin-top:3px">···${a.lastFour} ${f$(a.balance,2)}</div>`).join('')}
+    </div>
+  </div>
+
+  <!-- PORTFOLIO BREAKDOWN -->
+  <div style="padding:12px 16px 0">
+    <div class="sect-label">Portfolio breakdown</div>
+    <div class="card">
+      ${[
+        {label:'Crypto',  val:d.cr.reduce((s,r)=>s+r.value,0), color:'#4FC3F7'},
+        {label:'Roth IRA',val:d.ro.reduce((s,r)=>s+r.value,0), color:'var(--green)'},
+        {label:'Brokerage',val:d.br.reduce((s,r)=>s+r.value,0),color:'#A78BFA'},
+        {label:'Roth 457', val:d.r457, color:'var(--gold)'},
+        {label:'401a',     val:d.a401, color:'#C084FC'},
+        {label:'Metals',   val:d.metalVal, color:'#F2B23E'},
+      ].map(row=>{
+        const pct=d.investVal>0?(row.val/d.investVal)*100:0;
+        return`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+            <span style="color:var(--dim)">${row.label}</span>
+            <span style="font-family:var(--mono);font-weight:600;color:${row.color}">${f$(row.val,0)} <span style="color:var(--faint);font-weight:400">${pct.toFixed(1)}%</span></span>
+          </div>
+          <div class="prog-track" style="height:6px"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${row.color};height:6px"></div></div>
+        </div>`;
+      }).join('')}
+      <div style="border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;font-size:12px">
+        <span style="font-weight:700">Total invested</span>
+        <span style="font-family:var(--mono);font-weight:700;color:var(--green)">${f$(d.investVal,0)}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- REAL ASSETS SUMMARY -->
+  <div style="padding:8px 16px 16px">
+    <div class="sect-label">Real assets</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px">🏠 Home equity</span>
+        <span style="font-family:var(--mono);font-weight:600;color:var(--gold)">${f$(d.homeEquity,0)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px">🚗 Vehicles</span>
+        <span style="font-family:var(--mono);font-weight:600;color:var(--blue)">${f$(d.vehicleVal,0)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:7px 0">
+        <span style="font-size:13px">🏠 Mortgage balance</span>
+        <span style="font-family:var(--mono);font-weight:600;color:var(--red)">−${f$(d.mort.balance,0)}</span>
+      </div>
+      <div style="font-size:10px;color:var(--faint);margin-top:4px">Tap Credit → Net Worth for full breakdown</div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// INVEST PAGE — combines crypto, stocks, metals, allocator
+// ============================================================
+window.investTab=(t,el)=>{
+  investTabActive=t;
+  document.querySelectorAll('#page-invest .itab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderInvestPage();
+};
+function renderInvestPage(){
+  const el=document.getElementById('invest-content');
+  if(!el)return;
+  if(investTabActive==='crypto'){
+    // Route crypto sub-tabs through existing crypto render
+    el.innerHTML=`
+      <div class="inner-tabs" style="margin-top:8px">
+        <button class="itab ${cryptoTabActive==='positions'?'active':''}" onclick="cryptoSubTab('positions',this)">Positions</button>
+        <button class="itab ${cryptoTabActive==='whatif'?'active':''}" onclick="cryptoSubTab('whatif',this)">What-If</button>
+        <button class="itab ${cryptoTabActive==='sell'?'active':''}" onclick="cryptoSubTab('sell',this)">Sell Planner</button>
+        <button class="itab ${cryptoTabActive==='proj'?'active':''}" onclick="cryptoSubTab('proj',this)">Projections</button>
+      </div>
+      <div id="crypto-content"></div>`;
+    renderCryptoContent();
+  }
+  else if(investTabActive==='roth')     el.innerHTML=renderRoth();
+  else if(investTabActive==='r457')     el.innerHTML=renderRoth457();
+  else if(investTabActive==='a401')     el.innerHTML=render401a();
+  else if(investTabActive==='brokerage')el.innerHTML=renderBrokerage();
+  else if(investTabActive==='metals')   el.innerHTML=renderMetals();
+  else if(investTabActive==='allocate') el.innerHTML=renderAllocator();
+}
+window.cryptoSubTab=(t,el)=>{
+  cryptoTabActive=t;
+  document.querySelectorAll('#invest-content .itab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCryptoContent();
+};
+function renderCryptoContent(){
+  const el=document.getElementById('crypto-content');
+  if(!el)return;
+  if(cryptoTabActive==='positions') el.innerHTML=renderCryptoPositions();
+  else if(cryptoTabActive==='whatif') el.innerHTML=renderWhatIf();
+  else if(cryptoTabActive==='sell') el.innerHTML=renderSellPlanner();
+  else if(cryptoTabActive==='proj'){el.innerHTML=renderCryptoProj();drawCryptoChart();}
+}
+
+// ============================================================
+// BUDGET PAGE
+// ============================================================
+function renderBudgetPage(){
+  const el=document.getElementById('budget-content');
+  if(!el)return;
+  el.innerHTML=renderBudget();
+}
+
+// ============================================================
+// CRYPTO PAGE (legacy router kept for backward compat)
+// ============================================================
+function cryptoTab(t,el){
+  cryptoTabActive=t;
+  document.querySelectorAll('#page-crypto .itab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCryptoPage();
+}
+function renderCryptoPage(){
+  const el=document.getElementById('crypto-content');
+  if(!el)return;
+  if(cryptoTabActive==='positions') el.innerHTML=renderCryptoPositions();
+  else if(cryptoTabActive==='whatif') el.innerHTML=renderWhatIf();
+  else if(cryptoTabActive==='sell') el.innerHTML=renderSellPlanner();
+  else if(cryptoTabActive==='proj'){el.innerHTML=renderCryptoProj();drawCryptoChart();}
+}
+
+function renderCryptoPositions(){
+  const rows=computeCrypto();
+  const totalInv=rows.reduce((s,r)=>s+r.invested,0);
+  const totalVal=rows.reduce((s,r)=>s+r.value,0);
+  const recPct=Math.min((totalVal/totalInv)*100,999);
+  return `
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Invested</div><div class="h-val">${f$(totalInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Current Value</div><div class="h-val">${f$(totalVal,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">P/L</div><div class="h-val ${clr(totalVal-totalInv)}">${(totalVal-totalInv>=0?'+':'')+f$(totalVal-totalInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Recovery</div><div class="h-val gold">${recPct.toFixed(1)}%</div></div>
+    </div>
+    <div class="rec-bar"><div class="rec-fill" style="width:${Math.min(recPct,100)}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--faint);font-family:var(--mono);margin-bottom:4px">
+      <span>$0</span><span>breakeven ${f$(totalInv,0)}</span>
+    </div>
+    <div style="font-size:10px;color:var(--faint);text-align:center;margin-top:2px">Goal: recover full investment · keep 100 XRP forever</div>
+  </div>
+  ${rows.map(r=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="coin-dot" style="background:${r.color}22;border:1px solid ${r.color}44;color:${r.color};width:40px;height:40px;border-radius:12px;font-size:12px">${r.label}</div>
+      <div style="flex:1">
+        <div style="font-weight:700">${r.name}</div>
+        <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">${f$(r.price)} <span class="${change24h[r.id]!=null&&change24h[r.id]>=0?'green':change24h[r.id]!=null?'red':''}">
+          ${change24h[r.id]!=null?(change24h[r.id]>=0?'▲':'▼')+' '+Math.abs(change24h[r.id]).toFixed(2)+'% 24h':'— 24h'}</span></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:16px">${f$(r.value,0)}</div>
+        <div style="font-size:11px;font-family:var(--mono)" class="${clr(r.pl)}">${r.pl>=0?'+':''}${f$(r.pl,0)} (${fpp(r.plPct)})</div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Holdings</div>
+        <input type="number" step="any" value="${r.h.amount}" onchange="updCrypto('${r.id}','amount',this.value)"></div>
+      <div class="field"><div class="field-label">Avg Cost $</div>
+        <input type="number" step="any" value="${r.h.avgCost}" onchange="updCrypto('${r.id}','avgCost',this.value)"></div>
+    </div>
+    ${r.stakable?`<div class="field"><div class="field-label">Staking APR %</div>
+      <input type="number" step="any" value="${r.h.apr}" onchange="updCrypto('${r.id}','apr',this.value)"></div>`:''}
+    <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">
+      Invested: ${f$(r.invested,0)} · ${r.stakable&&r.h.apr>0?`<span class="blue">+${fn(r.yearlyCoins,4)} ${r.label}/yr staking</span>`:'no staking'}
+    </div>
+  </div>`).join('')}
+  ${(S.customCoins||[]).map((c,i)=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="coin-dot" style="background:${c.color||'#888'}22;border:1px solid ${c.color||'#888'}44;color:${c.color||'#888'};width:36px;height:36px;border-radius:10px;font-size:10px;flex-shrink:0">${(c.label||'?').substring(0,4)}</div>
+      <div style="flex:1"><div style="font-weight:700">${c.label||'Custom'}</div><div style="font-size:11px;color:var(--dim)">${c.name||'Custom coin'}</div></div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:16px">${f$(c.amount*(c.manualPrice||0),0)}</div>
+        <button class="x-btn" onclick="rmCustomCoin(${i})" style="margin-top:4px">✕ Remove</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Ticker / Symbol</div>
+        <input type="text" value="${c.label||''}" placeholder="e.g. DOGE" onchange="updCustomCoin(${i},'label',this.value)" style="text-transform:uppercase"></div>
+      <div class="field"><div class="field-label">Name</div>
+        <input type="text" value="${c.name||''}" placeholder="e.g. Dogecoin" onchange="updCustomCoin(${i},'name',this.value)"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><div class="field-label">Amount / coins</div>
+        <input type="number" step="any" value="${c.amount||0}" onchange="updCustomCoin(${i},'amount',this.value)"></div>
+      <div class="field"><div class="field-label">Avg cost $ each</div>
+        <input type="number" step="any" value="${c.avgCost||0}" onchange="updCustomCoin(${i},'avgCost',this.value)"></div>
+      <div class="field"><div class="field-label">Current price $ (manual)</div>
+        <input type="number" step="any" placeholder="0.00" value="${c.manualPrice||''}" onchange="updCustomCoin(${i},'manualPrice',this.value)"></div>
+    </div>
+  </div>`).join('')}
+  <button class="btn btn-gold" onclick="addCustomCoin()">+ Add coin / token</button>
+  <div style="font-size:11px;color:var(--faint);text-align:center;padding:4px 0 8px">Changes saved automatically</div>`;
+}
+
+function renderWhatIf(){
+  const rows=computeCrypto();
+  const totalInv=rows.reduce((s,r)=>s+r.invested,0);
+  const scenRows=rows.map(r=>{
+    const raw=S.whatif[r.id];
+    const sp2=(raw===''||raw==null||isNaN(raw))?r.price:Number(raw);
+    const futureCoins=r.stakable?r.h.amount*Math.pow(1+(r.h.apr||0)/100,S.stakeYears):r.h.amount;
+    return{...r,scenPrice:sp2,scenVal:r.h.amount*sp2,stakedVal:futureCoins*sp2,futureCoins};
+  });
+  const scenTotal=scenRows.reduce((s,r)=>s+r.scenVal,0);
+  const scenStaked=scenRows.reduce((s,r)=>s+r.stakedVal,0);
+  return `
+  ${scenRows.map(r=>`
+  <div class="card card-sm">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="font-family:var(--mono);font-weight:700;color:${r.color};width:36px">${r.label}</span>
+      <span style="font-size:11px;color:var(--faint);font-family:var(--mono)">now ${f$(r.price)}</span>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">If price hits $</div>
+        <input type="number" step="any" placeholder="${r.price}" value="${S.whatif[r.id]}" onchange="updWhatif('${r.id}',this.value)"></div>
+      <div style="padding-top:18px">
+        <div style="font-family:var(--mono);font-weight:700;font-size:15px">${f$(r.scenVal,0)}</div>
+        ${r.stakable&&r.h.apr>0?`<div style="font-size:10px" class="blue">+stake ${S.stakeYears}y: ${f$(r.stakedVal,0)}</div>`:''}
+      </div>
+    </div>
+  </div>`).join('')}
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Portfolio at these prices</div><div class="mono-stat">${f$(scenTotal,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">With staking (${S.stakeYears}y)</div><div class="mono-stat blue">${f$(scenStaked,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">vs Invested</div>
+        <div class="mono-stat ${clr(scenTotal-totalInv)}">${scenTotal-totalInv>=0?'+':''}${f$(scenTotal-totalInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Recovery %</div><div class="mono-stat gold">${totalInv>0?((scenTotal/totalInv)*100).toFixed(0):'—'}%</div></div>
+    </div>
+    <div class="field-label" style="margin-top:10px;margin-bottom:6px">Staking horizon</div>
+    <div class="chips">${[1,2,3,5].map(y=>`<div class="chip ${S.stakeYears===y?'active':''}" onclick="setStakeYears(${y})">${y} year${y>1?'s':''}</div>`).join('')}</div>
+  </div>`;
+}
+
+function renderSellPlanner(){
+  const rows=computeCrypto();
+  const totalInv=rows.reduce((s,r)=>s+r.invested,0);
+  const calc=S.sellRows.map(row=>{
+    const r=rows.find(x=>x.id===row.coin);
+    const proceeds=(Number(row.amount)||0)*(Number(row.price)||0);
+    const costBasis=(Number(row.amount)||0)*r.h.avgCost;
+    return{...row,proceeds,costBasis,gain:proceeds-costBasis};
+  });
+  const totalProc=calc.reduce((s,r)=>s+r.proceeds,0);
+  const gap=totalInv-totalProc;
+  const xrpSold=calc.filter(r=>r.coin==='xrp').reduce((s,r)=>s+(Number(r.amount)||0),0);
+  const xrpLeft=S.crypto.xrp.amount-xrpSold;
+  return `
+  <div class="card card-sm" style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--dim);margin-bottom:4px">Plan your exits. See total proceeds vs your ${f$(totalInv,0)} breakeven. 100 XRP moonshot guard active.</div>
+  </div>
+  ${calc.map((row,i)=>`
+  <div class="sell-plan-row">
+    <div class="sp-coin">
+      <div class="field-label">Coin</div>
+      <select onchange="updSell(${i},'coin',this.value)">
+        ${COINS.map(c=>`<option value="${c.id}" ${row.coin===c.id?'selected':''}>${c.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="sp-grow">
+      <div class="field-label">Sell amount</div>
+      <input type="number" step="any" value="${row.amount}" onchange="updSell(${i},'amount',this.value)">
+    </div>
+    <div class="sp-grow">
+      <div class="field-label">At price $</div>
+      <input type="number" step="any" value="${row.price}" onchange="updSell(${i},'price',this.value)">
+    </div>
+    <div style="text-align:right;flex-shrink:0;padding-bottom:2px">
+      <div style="font-family:var(--mono);font-size:13px;font-weight:700">${f$(row.proceeds,0)}</div>
+      <div style="font-size:10px;font-family:var(--mono)" class="${clr(row.gain)}">${row.gain>=0?'+':''}${f$(row.gain,0)}</div>
+    </div>
+    <button class="x-btn" onclick="rmSell(${i})">✕</button>
+  </div>`).join('')}
+  <button class="btn btn-soft btn-sm" style="margin-bottom:12px" onclick="addSell()">+ Add sell</button>
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Total proceeds</div><div class="mono-stat">${f$(totalProc,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">${gap>0?'Still need':'Surplus'}</div>
+        <div class="mono-stat ${gap>0?'red':'green'}">${f$(Math.abs(gap),0)}</div></div>
+    </div>
+    <div style="margin-top:10px;padding:10px;background:var(--soft);border-radius:10px;display:flex;justify-content:space-between;align-items:center">
+      <div><div class="h-label">XRP remaining</div>
+        <div style="font-family:var(--mono);font-weight:700;font-size:18px;color:${xrpLeft>=100?'var(--text)':'var(--red)'}">${fn(xrpLeft,1)}</div></div>
+      <div style="font-size:11px;color:${xrpLeft>=100?'var(--green)':'var(--red)'}">${xrpLeft>=100?'✓ 100 moonshot intact':'⚠ below 100 XRP hold'}</div>
+    </div>
+  </div>`;
+}
+
+function renderCryptoProj(){
+  const t=S.proj.crypto.targets;
+  return `
+  <div class="card card-sm" style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--dim)">Set bear/base/bull targets per coin. Chart shows portfolio trajectory with staking compounded.</div>
+  </div>
+  ${COINS.map(c=>`
+  <div class="card card-sm">
+    <div style="font-family:var(--mono);font-weight:700;color:${c.color};margin-bottom:8px">${c.label} <span style="color:var(--faint);font-weight:400;font-size:10px">now ${f$(cp(c.id))}</span></div>
+    <div class="row3">
+      <div class="field"><div class="field-label" style="color:var(--red)">Bear $</div>
+        <input type="number" step="any" value="${t[c.id].bear}" onchange="updProjTarget('${c.id}','bear',this.value)"></div>
+      <div class="field"><div class="field-label" style="color:var(--gold)">Base $</div>
+        <input type="number" step="any" value="${t[c.id].base}" onchange="updProjTarget('${c.id}','base',this.value)"></div>
+      <div class="field"><div class="field-label" style="color:var(--green)">Bull $</div>
+        <input type="number" step="any" value="${t[c.id].bull}" onchange="updProjTarget('${c.id}','bull',this.value)"></div>
+    </div>
+  </div>`).join('')}
+  <div class="card card-sm">
+    <div class="field-label" style="margin-bottom:8px">Horizon</div>
+    <div class="chips">${[2,3,4,5,8,10].map(y=>`<div class="chip ${S.proj.crypto.years===y?'active':''}" onclick="setProjYears(${y})">${y}y</div>`).join('')}</div>
+    <canvas id="cryptoProjChart" height="220" style="margin-top:10px"></canvas>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--dim);font-family:var(--mono)">
+      <span style="color:var(--green)">── Bull</span>
+      <span style="color:var(--gold)">── Base</span>
+      <span style="color:var(--red)">── Bear</span>
+      <span style="color:var(--faint)">- - Breakeven</span>
+    </div>
+    <div id="projTotals" style="margin-top:12px"></div>
+  </div>`;
+}
+
+function drawCryptoChart(){
+  setTimeout(()=>{
+    const cv=document.getElementById('cryptoProjChart');
+    if(!cv)return;
+    const rows=computeCrypto();
+    const totalInv=rows.reduce((s,r)=>s+r.invested,0);
+    const years=S.proj.crypto.years;
+    const dpr=window.devicePixelRatio||1;
+    const W=cv.offsetWidth||320,H=220;
+    cv.width=W*dpr;cv.height=H*dpr;
+    const ctx=cv.getContext('2d');
+    ctx.scale(dpr,dpr);
+    const kinds=['bear','base','bull'];
+    const colors={bear:'#FF5A5A',base:'#F2B23E',bull:'#3DDC84'};
+    const series={};
+    kinds.forEach(k=>{
+      series[k]=[];
+      for(let y=0;y<=years;y++){
+        let total=0;
+        rows.forEach(r=>{
+          const tgt=Number(S.proj.crypto.targets[r.id][k])||r.price;
+          const cagr=Math.pow(tgt/r.price,1/years);
+          const price=r.price*Math.pow(cagr,y);
+          const coins=r.stakable?r.h.amount*Math.pow(1+(r.h.apr||0)/100,y):r.h.amount;
+          total+=coins*price;
+        });
+        series[k].push(total);
+      }
+    });
+    const allV=[...series.bear,...series.base,...series.bull,totalInv];
+    const maxV=Math.max(...allV)*1.1,minV=0;
+    const pL=54,pR=10,pT=10,pB=28;
+    const xf=i=>pL+(W-pL-pR)*(i/years);
+    const yf=v=>pT+(H-pT-pB)*(1-(v-minV)/(maxV-minV));
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='#1E2840';ctx.fillStyle='#3E4A5E';
+    ctx.font=`${10*dpr/dpr}px ui-monospace,monospace`;ctx.textAlign='right';
+    for(let i=0;i<=4;i++){
+      const v=minV+(maxV-minV)*(i/4);
+      const py=yf(v);
+      ctx.beginPath();ctx.moveTo(pL,py);ctx.lineTo(W-pR,py);ctx.strokeStyle='#1A2235';ctx.stroke();
+      ctx.fillStyle='#3E4A5E';
+      ctx.fillText('$'+(v>=1000?Math.round(v/1000)+'k':Math.round(v).toLocaleString()),pL-4,py+3);
+    }
+    ctx.textAlign='center';ctx.fillStyle='#3E4A5E';
+    const nowYr=new Date().getFullYear();
+    for(let i=0;i<=years;i++) ctx.fillText(String(nowYr+i),xf(i),H-8);
+    // breakeven
+    ctx.setLineDash([4,4]);ctx.strokeStyle='#3E4A5E';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(pL,yf(totalInv));ctx.lineTo(W-pR,yf(totalInv));ctx.stroke();
+    ctx.setLineDash([]);
+    kinds.forEach(k=>{
+      ctx.strokeStyle=colors[k];ctx.lineWidth=2;
+      ctx.beginPath();
+      series[k].forEach((v,i)=>{const px=xf(i),py=yf(v);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+      ctx.stroke();
+      ctx.fillStyle=colors[k];
+      ctx.beginPath();ctx.arc(xf(years),yf(series[k][years]),3,0,Math.PI*2);ctx.fill();
+    });
+    const el=document.getElementById('projTotals');
+    if(el){
+      const crossYr=series.base.findIndex(v=>v>=totalInv);
+      el.innerHTML=`<div class="stat-grid">
+        <div class="stat-cell"><div class="h-label" style="color:var(--red)">Bear end</div><div class="h-val red">${f$(series.bear[years],0)}</div></div>
+        <div class="stat-cell"><div class="h-label" style="color:var(--gold)">Base end</div><div class="h-val gold">${f$(series.base[years],0)}
+          <div style="font-size:9px;color:var(--faint);font-weight:400">${crossYr>0?'crosses BE yr '+(crossYr)+' ('+String(nowYr+crossYr)+')':crossYr===0?'already above BE':'stays below BE'}</div></div></div>
+        <div class="stat-cell"><div class="h-label" style="color:var(--green)">Bull end</div><div class="h-val green">${f$(series.bull[years],0)}</div></div>
+        <div class="stat-cell"><div class="h-label">Staking adds</div><div class="h-val blue">${f$(series.base[years]-rows.reduce((s,r)=>s+r.h.amount*Number(S.proj.crypto.targets[r.id].base),0),0)}</div></div>
+      </div>`;
+    }
+  },100);
+}
+
+// ============================================================
+// STOCKS PAGE
+// ============================================================
+function stockTab(t,el){
+  stockTabActive=t;
+  document.querySelectorAll('#page-stocks .itab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderStocksPage();
+}
+function renderStocksPage(){
+  const el=document.getElementById('stocks-content');
+  if(stockTabActive==='roth') el.innerHTML=renderRoth();
+  else if(stockTabActive==='r457') el.innerHTML=renderRoth457();
+  else if(stockTabActive==='a401') el.innerHTML=render401a();
+  else if(stockTabActive==='brokerage') el.innerHTML=renderBrokerage();
+  else if(stockTabActive==='allocate') el.innerHTML=renderAllocator();
+}
+
+function renderRoth(){
+  const rows=computeRoth();
+  const totalVal=rows.reduce((s,r)=>s+r.value,0);
+  const totalInv=rows.reduce((s,r)=>s+r.invested,0);
+  const pl=totalVal-totalInv;
+  return `
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Value</div><div class="h-val">${f$(totalVal,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Invested</div><div class="h-val">${f$(totalInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Gain</div><div class="h-val ${clr(pl)}">${pl>=0?'+':''}${f$(pl,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Monthly contrib</div><div class="h-val gold">$625</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:4px">Target: 60% DGRO / 40% SCHD · Maxing Roth IRA</div>
+  </div>
+  ${rows.map(r=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="stock-badge" style="background:${r.color}22;color:${r.color};width:40px;height:40px;border-radius:12px;font-size:11px">${r.ticker}</div>
+      <div style="flex:1"><div style="font-weight:700">${r.ticker}</div>
+        <div style="font-size:11px;color:var(--dim)">${r.name}</div></div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:16px">${f$(r.value,0)}</div>
+        <div class="${clr(r.pl)}" style="font-size:11px;font-family:var(--mono)">${fpp(r.plPct)}</div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field"><div class="field-label">Shares</div>
+        <input type="number" step="any" value="${r.h.shares}" onchange="updStock('${r.id}','shares',this.value)"></div>
+      <div class="field"><div class="field-label">Avg Cost $</div>
+        <input type="number" step="any" value="${r.h.avgCost}" onchange="updStock('${r.id}','avgCost',this.value)"></div>
+      <div class="field"><div class="field-label">Price override $</div>
+        <input type="number" step="any" placeholder="${f$(r.price,2).replace('$','')}" value="${stockOverrides[r.id]||''}" onchange="updStockOverride('${r.id}',this.value)"></div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">
+      ${stockOverrides[r.id]?'<span style="color:var(--gold)">⚡ manual price</span>':f$(r.price,2)+' live'} · <span class="${(stockChange24h[r.id]||0)>=0?'green':'red'}">${fpp(stockChange24h[r.id]||0)} 24h</span> · ${f$(r.invested,0)} invested
+    </div>
+  </div>`).join('')}
+  ${(S.customStocksRoth||[]).map((r,i)=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="stock-badge" style="background:${r.color||'#4FC3F7'}22;color:${r.color||'#4FC3F7'};width:40px;height:40px;border-radius:12px;font-size:11px">${r.ticker||'?'}</div>
+      <div style="flex:1"><div style="font-weight:700">${r.ticker||'New'}</div><div style="font-size:11px;color:var(--dim)">${r.name||'Custom position'}</div></div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:16px">${f$(r.shares*(r.manualPrice||0),0)}</div>
+        <button class="x-btn" onclick="rmCustomStock('roth',${i})" style="margin-top:4px">✕ Remove</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Ticker</div>
+        <input type="text" value="${r.ticker||''}" placeholder="e.g. AAPL" onchange="updCustomStock('roth',${i},'ticker',this.value)" style="text-transform:uppercase"></div>
+      <div class="field"><div class="field-label">Name</div>
+        <input type="text" value="${r.name||''}" placeholder="e.g. Apple Inc" onchange="updCustomStock('roth',${i},'name',this.value)"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><div class="field-label">Shares</div>
+        <input type="number" step="any" value="${r.shares||0}" onchange="updCustomStock('roth',${i},'shares',this.value)"></div>
+      <div class="field"><div class="field-label">Avg cost $</div>
+        <input type="number" step="any" value="${r.avgCost||0}" onchange="updCustomStock('roth',${i},'avgCost',this.value)"></div>
+      <div class="field"><div class="field-label">Current price $</div>
+        <input type="number" step="any" placeholder="manual" value="${r.manualPrice||''}" onchange="updCustomStock('roth',${i},'manualPrice',this.value)"></div>
+    </div>
+  </div>`).join('')}
+  <button class="btn btn-gold" onclick="addCustomStock('roth')">+ Add position to Roth IRA</button>`;}
+
+function renderRoth457(){
+  const r457=S.roth457||{balance:6034.62,biweekly:300,rate:7};
+  const monthlyEquiv=(r457.biweekly*26)/12;
+  const nowYr=new Date().getFullYear();
+  return `
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Current Balance</div><div class="h-val gold">${f$(r457.balance,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">Biweekly contrib</div><div class="h-val green">${f$(r457.biweekly,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Monthly equiv</div><div class="h-val">${f$(monthlyEquiv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Annual contrib</div><div class="h-val">${f$(r457.biweekly*26,0)}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:4px">CERF Roth 457 · Post-tax contributions · Tax-free growth + withdrawals · Employer match scales with contribution</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Account Settings</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Current balance $</div>
+        <input type="number" step="0.01" value="${r457.balance}" onchange="updRoth457('balance',this.value)"></div>
+      <div class="field"><div class="field-label">Assumed annual return %</div>
+        <input type="number" step="0.1" value="${r457.rate||7}" onchange="updRoth457('rate',this.value)"></div>
+    </div>
+    <div class="field"><div class="field-label">Biweekly contribution $ (26 pay periods/yr)</div>
+      <input type="number" step="50" value="${r457.biweekly}" onchange="updRoth457('biweekly',this.value)">
+      <div style="font-size:10px;color:var(--dim);margin-top:4px">
+        = ${f$(r457.biweekly*26,0)}/yr · ${f$(monthlyEquiv,0)}/mo equiv
+        · 2025 Roth 457 limit: $23,500/yr ($1,961/mo · $904/biweekly)
+      </div>
+    </div>
+    <div style="background:var(--soft);border-radius:10px;padding:10px;margin-top:4px">
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:6px">📅 Planned increases</div>
+      <div style="font-size:12px;color:var(--dim)">Change the biweekly amount above to model future step-ups. Your plan: $300 now → $400 at age 40 → $500 at age 40+.</div>
+      <div style="font-size:11px;color:var(--faint);margin-top:6px">Note: employer match scales with your contribution level — increasing contributions has a compounding match effect.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:10px">Quick Projections</div>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:10px">At ${r457.rate||7}% annual return with current contributions:</div>
+    ${[5,10,12,20].map(y=>{
+      let v=r457.balance;
+      const mo=monthlyEquiv;
+      const rt=(r457.rate||7)/100;
+      for(let i=0;i<y;i++) v=v*(1+rt)+mo*12;
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><span style="font-weight:600">Age ${36+y}</span> <span style="color:var(--faint);font-size:11px">(${nowYr+y})</span></div>
+        <div style="font-family:var(--mono);font-weight:700;color:var(--gold)">${f$(v,0)}</div>
+      </div>`;
+    }).join('')}
+    <div style="font-size:11px;color:var(--faint);margin-top:8px">Full projections with stop/withdraw controls available in the Projections tab.</div>
+  </div>`;
+}
+
+function render401a(){
+  const a=S.plan401a||{balance:5283.93,biweekly:16,annualMatch:842,rate:7};
+  const nowYr=new Date().getFullYear();
+  const monthlyEquiv=(a.biweekly*26)/12;
+  const totalAnnual=a.biweekly*26+a.annualMatch;
+  const monthlyTotal=totalAnnual/12;
+  return `
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Current Balance</div><div class="h-val" style="color:#A78BFA">${f$(a.balance,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">Biweekly (yours)</div><div class="h-val green">${f$(a.biweekly,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Annual match</div><div class="h-val gold">${f$(a.annualMatch,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Total/yr</div><div class="h-val">${f$(totalAnnual,0)}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:4px">CERF 401a · Pre-tax · Employer match varies annually · Supplemental to Roth 457</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Account Settings</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Current balance $</div>
+        <input type="number" step="0.01" value="${a.balance}" onchange="updPlan401a('balance',this.value)"></div>
+      <div class="field"><div class="field-label">Annual return %</div>
+        <input type="number" step="0.1" value="${a.rate||7}" onchange="updPlan401a('rate',this.value)"></div>
+    </div>
+    <div class="field"><div class="field-label">Biweekly contribution $ (your portion)</div>
+      <input type="number" step="1" value="${a.biweekly}" onchange="updPlan401a('biweekly',this.value)">
+      <div style="font-size:10px;color:var(--dim);margin-top:4px">= ${f$(a.biweekly*26,0)}/yr · ${f$(monthlyEquiv,0)}/mo equiv</div>
+    </div>
+    <div class="field"><div class="field-label">Annual employer match $ (adjustable each year)</div>
+      <input type="number" step="1" value="${a.annualMatch}" onchange="updPlan401a('annualMatch',this.value)">
+      <div style="font-size:10px;color:var(--dim);margin-top:4px">Last year: $842 · Update this each year when you receive it · Added as lump sum in projections</div>
+    </div>
+    <div style="background:var(--soft);border-radius:10px;padding:10px;margin-top:4px">
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:6px">💡 How it works</div>
+      <div style="font-size:12px;color:var(--dim)">The 401a contributions scale with your Roth 457 contribution level — increasing your 457 biweekly from $300 → $400 → $500 increases your employer match on this account too. Update the annual match amount each year to keep projections accurate.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:10px">Quick Projections</div>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:10px">At ${a.rate||7}% annual return with ${f$(a.biweekly,0)}/biweekly + ${f$(a.annualMatch,0)}/yr match:</div>
+    ${[5,10,12,20].map(y=>{
+      let v=a.balance;
+      const rt=(a.rate||7)/100;
+      const annContrib=a.biweekly*26+a.annualMatch;
+      for(let i=0;i<y;i++) v=v*(1+rt)+annContrib;
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+        <div>
+          <span style="font-weight:600">Age ${36+y}</span>
+          <span style="color:var(--faint);font-size:11px"> (${nowYr+y})</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);font-weight:700;color:#A78BFA">${f$(v,0)}</div>
+          <div style="font-size:10px;color:var(--faint)">+${f$(v-a.balance,0)} growth</div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="font-size:11px;color:var(--faint);margin-top:8px">Full projections with stop/withdraw controls in the Projections tab.</div>
+  </div>`;
+}
+
+function renderBrokerage(){
+  const rows=computeBrok();
+  const totalVal=rows.reduce((s,r)=>s+r.value,0);
+  const totalInv=rows.reduce((s,r)=>s+r.invested,0);
+  const pl=totalVal-totalInv;
+  return `
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Value</div><div class="h-val">${f$(totalVal,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Invested</div><div class="h-val">${f$(totalInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Gain</div><div class="h-val ${clr(pl)}">${pl>=0?'+':''}${f$(pl,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Monthly contrib</div><div class="h-val gold">$400</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:4px">SGOV = emergency fund · SCHG = growth · SPCX = IPO speculative</div>
+  </div>
+  ${rows.map(r=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="stock-badge" style="background:${r.color}22;color:${r.color};width:40px;height:40px;border-radius:12px;font-size:11px">${r.ticker}</div>
+      <div style="flex:1"><div style="font-weight:700">${r.ticker} <span style="font-size:11px;color:var(--faint);font-weight:400">${r.role}</span></div>
+        <div style="font-size:11px;color:var(--dim)">${r.name}</div></div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:16px">${f$(r.value,0)}</div>
+        <div class="${clr(r.pl)}" style="font-size:11px;font-family:var(--mono)">${fpp(r.plPct)}</div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field"><div class="field-label">Shares</div>
+        <input type="number" step="any" value="${r.h.shares}" onchange="updStock('${r.id}','shares',this.value)"></div>
+      <div class="field"><div class="field-label">Avg Cost $</div>
+        <input type="number" step="any" value="${r.h.avgCost}" onchange="updStock('${r.id}','avgCost',this.value)"></div>
+      <div class="field"><div class="field-label">Price override $</div>
+        <input type="number" step="any" placeholder="${f$(r.price,2).replace('$','')}" value="${stockOverrides[r.id]||''}" onchange="updStockOverride('${r.id}',this.value)"></div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);font-family:var(--mono)">
+      ${stockOverrides[r.id]?'<span style="color:var(--gold)">⚡ manual price</span>':f$(r.price,2)+' live'} · <span class="${(stockChange24h[r.id]||0)>=0?'green':'red'}">${fpp(stockChange24h[r.id]||0)} 24h</span> · ${f$(r.invested,0)} invested
+    </div>
+  </div>`).join('')}
+  ${(S.customStocksBrok||[]).map((r,i)=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="stock-badge" style="background:${r.color||'#A78BFA'}22;color:${r.color||'#A78BFA'};width:40px;height:40px;border-radius:12px;font-size:11px">${r.ticker||'?'}</div>
+      <div style="flex:1"><div style="font-weight:700">${r.ticker||'New'}</div><div style="font-size:11px;color:var(--dim)">${r.name||'Custom position'}</div></div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:16px">${f$(r.shares*(r.manualPrice||0),0)}</div>
+        <button class="x-btn" onclick="rmCustomStock('brok',${i})" style="margin-top:4px">✕ Remove</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Ticker</div>
+        <input type="text" value="${r.ticker||''}" placeholder="e.g. VTI" onchange="updCustomStock('brok',${i},'ticker',this.value)" style="text-transform:uppercase"></div>
+      <div class="field"><div class="field-label">Name</div>
+        <input type="text" value="${r.name||''}" placeholder="e.g. Vanguard Total Market" onchange="updCustomStock('brok',${i},'name',this.value)"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><div class="field-label">Shares</div>
+        <input type="number" step="any" value="${r.shares||0}" onchange="updCustomStock('brok',${i},'shares',this.value)"></div>
+      <div class="field"><div class="field-label">Avg cost $</div>
+        <input type="number" step="any" value="${r.avgCost||0}" onchange="updCustomStock('brok',${i},'avgCost',this.value)"></div>
+      <div class="field"><div class="field-label">Current price $</div>
+        <input type="number" step="any" placeholder="manual" value="${r.manualPrice||''}" onchange="updCustomStock('brok',${i},'manualPrice',this.value)"></div>
+    </div>
+  </div>`).join('')}
+  <button class="btn btn-gold" onclick="addCustomStock('brok')">+ Add position to Brokerage</button>`;
+}
+
+function renderAllocator(){
+  const deposit=S.allocDeposit;
+  const mode=S.allocMode;
+  const isRoth=mode==='roth';
+  const stocks=isRoth?STOCKS_ROTH:STOCKS_BROK.filter(s=>s.id!=='spcx');
+  const split=isRoth?S.allocSplit:S.allocBrok;
+
+  // compute what each % buys at live prices
+  const allocs=stocks.map(s=>{
+    const pct=split[s.id]||0;
+    const dollars=(pct/100)*deposit;
+    const price=sp(s.id);
+    const shares=price>0?dollars/price:0;
+    return{...s,pct,dollars,price,shares};
+  });
+
+  // long-term score (simple: dividend ETFs score on yield stability, growth ETFs on CAGR estimate)
+  const scores={schd:8.2,dgro:8.8,sgov:4.0,schg:9.1};
+
+  return `
+  <div class="card card-sm" style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--dim)">Enter a deposit amount, choose account, and slide the allocation. We'll show shares purchased and long-term performance score.</div>
+  </div>
+  <div class="chips">
+    <div class="chip ${mode==='roth'?'active':''}" onclick="setAllocMode('roth')">Roth IRA</div>
+    <div class="chip ${mode==='brok'?'active':''}" onclick="setAllocMode('brok')">Brokerage</div>
+  </div>
+  <div class="card card-sm">
+    <div class="field"><div class="field-label">Deposit amount $</div>
+      <input type="number" value="${deposit}" onchange="setAllocDeposit(this.value)"></div>
+  </div>
+  ${allocs.map(s=>`
+  <div class="card card-sm">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:var(--mono);font-weight:700;color:${s.color}">${s.ticker}</span>
+        <span style="font-size:11px;color:var(--faint)">${s.role}</span>
+      </div>
+      <div style="text-align:right">
+        <span style="font-family:var(--mono);color:var(--gold);font-weight:700">${s.pct}%</span>
+        <span style="font-size:11px;color:var(--dim);margin-left:6px">${f$(s.dollars,0)}</span>
+      </div>
+    </div>
+    <input type="range" min="0" max="100" value="${s.pct}" oninput="updAlloc('${mode}','${s.id}',this.value)">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--dim);margin-top:4px">
+      <span>≈ ${fn(s.shares,3)} shares @ ${f$(s.price)}</span>
+      <span style="color:${scores[s.id]>=8?'var(--green)':'var(--gold)'}">LT score: ${scores[s.id]||'—'}/10</span>
+    </div>
+  </div>`).join('')}
+  <div class="card">
+    <div style="font-size:12px;color:var(--dim);margin-bottom:8px;font-weight:600">Allocation summary</div>
+    ${allocs.map(s=>`
+    <div class="alloc-row">
+      <div class="alloc-name" style="color:${s.color}">${s.ticker}</div>
+      <div class="alloc-bar-track"><div class="alloc-bar-fill" style="background:${s.color};width:${s.pct}%"></div></div>
+      <div class="alloc-pct">${s.pct}%</div>
+    </div>`).join('')}
+    <div class="divider"></div>
+    <div style="font-size:11px;color:var(--faint)">Total allocated: <span style="color:${Object.values(split).reduce((a,b)=>a+b,0)===100?'var(--green)':'var(--red)'};font-weight:700">${Object.values(split).reduce((a,b)=>a+Number(b),0)}%</span>
+    ${Object.values(split).reduce((a,b)=>a+Number(b),0)!==100?'<span style="color:var(--red)"> — should equal 100%</span>':' ✓'}</div>
+  </div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim);font-weight:600;margin-bottom:6px">📊 Which allocation maximizes long-term?</div>
+    <div style="font-size:12px;color:var(--dim)">
+      ${isRoth?`<b style="color:var(--text)">Roth IRA:</b> For long-term growth, lean heavier into <span style="color:#5B9DFF">DGRO</span> (dividend growth compounds tax-free best over 20+ years). A 60/40 DGRO/SCHD split slightly outperforms 40/60 historically on total return with comparable volatility.`
+      :`<b style="color:var(--text)">Brokerage:</b> SCHG offers the strongest long-term total return potential. SGOV is your safety valve — keep it funded for emergency coverage first, then push extra into SCHG. Avoid SPCX as a recurring allocation — treat it as a speculative hold only.`}
+    </div>
+  </div>`;
+}
+
+function renderStockProj(){
+  const CURRENT_AGE=36;
+  const nowYr=new Date().getFullYear();
+  if(!S.proj.stocks.phases) S.proj.stocks.phases={
+    roth:{stopContribAge:0,withdrawAge:0,withdrawMonthly:0},
+    brok:{stopContribAge:0,withdrawAge:0,withdrawMonthly:0}
+  };
+  const phR=S.proj.stocks.phases.roth;
+  const phB=S.proj.stocks.phases.brok;
+  const ph457=S.proj.stocks.phases.r457||{};
+  const ph401=S.proj.stocks.phases.a401||{};
+  const toAge=a=>a>0?`age ${a} (${nowYr+(a-CURRENT_AGE)})`:'never';
+  const years=S.proj.stocks.years;
+
+  const phaseCard=(acct,ph,label,monthly)=>{
+    const stopA=Number(ph.stopContribAge)||0;
+    const wdA=Number(ph.withdrawAge)||0;
+    const wdPct=Number(ph.withdrawPct)||0;
+    const wdMo=Number(ph.withdrawMonthly)||0;
+    const mode=ph.withdrawMode||'pct';
+    return`
+    <div style="background:var(--soft);border-radius:10px;padding:10px;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:10px">⚡ Phase Changes</div>
+      <div class="row2">
+        <div class="field">
+          <div class="field-label">Stop contributing at age</div>
+          <input type="number" step="1" min="0" max="99" placeholder="0 = never" value="${stopA||''}" onchange="updPhase('${acct}','stopContribAge',this.value)">
+          <div style="font-size:10px;margin-top:3px;color:var(--gold)">${stopA>0?toAge(stopA):'Contributing full term'}</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Start withdrawing at age</div>
+          <input type="number" step="1" min="0" max="99" placeholder="0 = never" value="${wdA||''}" onchange="updPhase('${acct}','withdrawAge',this.value)">
+          <div style="font-size:10px;margin-top:3px;color:var(--red)">${wdA>0?toAge(wdA):'No withdrawals set'}</div>
+        </div>
+      </div>
+      <div class="field-label" style="margin-bottom:6px">Withdrawal method</div>
+      <div class="chips" style="margin-bottom:10px">
+        <div class="chip ${mode==='pct'?'active':''}" onclick="updPhase('${acct}','withdrawMode','pct')">% of balance/yr</div>
+        <div class="chip ${mode==='fixed'?'active':''}" onclick="updPhase('${acct}','withdrawMode','fixed')">Fixed $/mo</div>
+      </div>
+      ${mode==='pct'?`
+      <div class="field">
+        <div class="field-label">Annual withdrawal % of balance</div>
+        <input type="number" step="0.1" min="0" max="20" placeholder="e.g. 4" value="${wdPct||''}" onchange="updPhase('${acct}','withdrawPct',this.value)">
+        <div style="font-size:10px;color:var(--dim);margin-top:3px">The 4% rule = sustainable lifetime draw. Account still grows if return % > withdrawal %. Each year's draw scales with account balance.</div>
+      </div>`:`
+      <div class="field">
+        <div class="field-label">Fixed monthly withdrawal $</div>
+        <input type="number" step="50" placeholder="0" value="${wdMo||''}" onchange="updPhase('${acct}','withdrawMonthly',this.value)">
+        <div style="font-size:10px;color:var(--dim);margin-top:3px">Fixed amount regardless of account size. Balance shrinks if withdrawals exceed returns.</div>
+      </div>`}
+    </div>`;
+  };
+
+  return `
+  <div class="card card-sm">
+    <div class="field-label" style="margin-bottom:8px">Projection horizon (years from now)</div>
+    <div class="chips">${[5,7,10,15,20,25,30,40,50,64].map(y=>`<div class="chip ${years===y?'active':''}" onclick="setStockProjYears(${y})">${y}y · age ${CURRENT_AGE+y}</div>`).join('')}</div>
+    <div style="font-size:11px;color:var(--faint);margin-top:8px">Current age: ${CURRENT_AGE} · All phase inputs use your age · Currently age ${CURRENT_AGE} in ${nowYr}</div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:15px;color:var(--green);margin-bottom:12px">Roth IRA</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Annual return %</div>
+        <input type="number" step="0.1" value="${S.proj.stocks.rate.roth}" onchange="updStockRate('roth',this.value)"></div>
+      <div class="field"><div class="field-label">Monthly contrib $</div>
+        <input type="number" step="1" value="${S.monthlyRoth}" onchange="updMonthly('roth',this.value)"></div>
+    </div>
+    ${phaseCard('roth',phR,'Roth IRA',S.monthlyRoth)}
+    <canvas id="rothProjChart" height="200"></canvas>
+    <div id="rothProjStats" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:15px;color:var(--blue);margin-bottom:12px">Brokerage</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Annual return %</div>
+        <input type="number" step="0.1" value="${S.proj.stocks.rate.brok}" onchange="updStockRate('brok',this.value)"></div>
+      <div class="field"><div class="field-label">Monthly contrib $</div>
+        <input type="number" step="1" value="${S.monthlyBrok}" onchange="updMonthly('brok',this.value)"></div>
+    </div>
+    ${phaseCard('brok',phB,'Brokerage',S.monthlyBrok)}
+    <canvas id="brokProjChart" height="200"></canvas>
+    <div id="brokProjStats" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:15px;color:var(--gold);margin-bottom:12px">Roth 457 (CERF)</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Annual return %</div>
+        <input type="number" step="0.1" value="${S.proj.stocks.rate.r457||7}" onchange="updStockRate('r457',this.value)"></div>
+      <div class="field"><div class="field-label">Biweekly contrib $ <span style="color:var(--faint);font-weight:400">(26/yr)</span></div>
+        <input type="number" step="50" value="${S.roth457&&S.roth457.biweekly||300}" onchange="upd457Biweekly(this.value)"></div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:10px">= ${f$(((S.roth457&&S.roth457.biweekly)||300)*26/12,0)}/mo equiv · Balance: ${f$((S.roth457&&S.roth457.balance)||6034.62,2)}</div>
+    ${phaseCard('r457',ph457||{},'Roth 457',((S.roth457&&S.roth457.biweekly)||300)*26/12)}
+    <canvas id="r457ProjChart" height="200"></canvas>
+    <div id="r457ProjStats" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:15px;color:#A78BFA;margin-bottom:12px">401a (CERF)</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Annual return %</div>
+        <input type="number" step="0.1" value="${S.proj.stocks.rate.a401||7}" onchange="updStockRate('a401',this.value)"></div>
+      <div class="field"><div class="field-label">Biweekly $ + annual match $</div>
+        <div style="display:flex;gap:6px">
+          <input type="number" step="1" placeholder="biweekly" value="${(S.plan401a&&S.plan401a.biweekly)||16}" onchange="updPlan401a('biweekly',this.value)" style="width:50%">
+          <input type="number" step="1" placeholder="match/yr" value="${(S.plan401a&&S.plan401a.annualMatch)||842}" onchange="updPlan401a('annualMatch',this.value)" style="width:50%">
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:10px">= ${f$(((S.plan401a&&S.plan401a.biweekly)||16)*26/12,0)}/mo equiv + ${f$(((S.plan401a&&S.plan401a.annualMatch)||842)/12,0)}/mo match · Balance: ${f$((S.plan401a&&S.plan401a.balance)||5283.93,2)}</div>
+    ${phaseCard('a401',ph401||{},'401a',((S.plan401a&&S.plan401a.biweekly)||16)*26/12+((S.plan401a&&S.plan401a.annualMatch)||842)/12)}
+    <canvas id="a401ProjChart" height="200"></canvas>
+    <div id="a401ProjStats" style="margin-top:10px"></div>
+  </div>`;
+}
+
+function drawStockChart(){
+  const CURRENT_AGE=36;
+  const defPhase={stopContribAge:0,withdrawAge:0,withdrawMonthly:0,withdrawPct:4,withdrawMode:'pct'};
+  if(!S.proj.stocks.phases) S.proj.stocks.phases={roth:{...defPhase},brok:{...defPhase},r457:{...defPhase},a401:{...defPhase}};
+  if(!S.proj.stocks.phases.r457) S.proj.stocks.phases.r457={...defPhase};
+  if(!S.proj.stocks.phases.a401) S.proj.stocks.phases.a401={...defPhase};
+  const r457Monthly=((S.roth457&&S.roth457.biweekly)||300)*26/12;
+  const r457Balance=(S.roth457&&S.roth457.balance)||6034.62;
+  const r457Rate=(S.proj.stocks.rate.r457||7)/100;
+  // 401a: biweekly contributions + annual match spread monthly
+  const a401Monthly=((S.plan401a&&S.plan401a.biweekly)||16)*26/12+((S.plan401a&&S.plan401a.annualMatch)||842)/12;
+  const a401Balance=(S.plan401a&&S.plan401a.balance)||5283.93;
+  const a401Rate=(S.proj.stocks.rate.a401||7)/100;
+  setTimeout(()=>{
+    drawOneStockChart('rothProjChart','rothProjStats',
+      computeRoth().reduce((s,r)=>s+r.value,0),
+      S.proj.stocks.rate.roth/100, S.monthlyRoth, S.proj.stocks.years, '#3DDC84',
+      S.proj.stocks.phases.roth, CURRENT_AGE);
+    drawOneStockChart('brokProjChart','brokProjStats',
+      computeBrok().reduce((s,r)=>s+r.value,0),
+      S.proj.stocks.rate.brok/100, S.monthlyBrok, S.proj.stocks.years, '#5B9DFF',
+      S.proj.stocks.phases.brok, CURRENT_AGE);
+    drawOneStockChart('r457ProjChart','r457ProjStats',
+      r457Balance, r457Rate, r457Monthly, S.proj.stocks.years, '#F2B23E',
+      S.proj.stocks.phases.r457, CURRENT_AGE);
+    drawOneStockChart('a401ProjChart','a401ProjStats',
+      a401Balance, a401Rate, a401Monthly, S.proj.stocks.years, '#A78BFA',
+      S.proj.stocks.phases.a401, CURRENT_AGE);
+  },120);
+}
+
+function drawOneStockChart(canvasId,statsId,startVal,rate,monthly,years,color,phase,currentAge){
+  const cv=document.getElementById(canvasId);
+  const st=document.getElementById(statsId);
+  if(!cv)return;
+  const nowYr=new Date().getFullYear();
+  const CURRENT_AGE=currentAge||36;
+  const ph=phase||{stopContribAge:0,withdrawAge:0,withdrawMonthly:0,withdrawPct:4,withdrawMode:'pct'};
+  const stopA=Number(ph.stopContribAge||ph.stopContribYear)||0;
+  const wdA=Number(ph.withdrawAge||ph.withdrawYear)||0;
+  const wdPct=Number(ph.withdrawPct)||0;
+  const wdMo=Number(ph.withdrawMonthly)||0;
+  const wdMode=ph.withdrawMode||'pct';
+  const stopY=stopA>0?Math.max(stopA-CURRENT_AGE,0):0;
+  const wdY=wdA>0?Math.max(wdA-CURRENT_AGE,0):0;
+
+  // Build year-by-year data
+  const rows=[];
+  let val=startVal;
+  let totalContrib=0,totalWithdraw=0;
+  for(let y=0;y<=years;y++){
+    const age=CURRENT_AGE+y;
+    const yr=nowYr+y;
+    const contributing=stopY===0||y<stopY;
+    const withdrawing=wdY>0&&y>=wdY;
+    const mo=contributing?monthly:0;
+    // withdrawal: % of balance/yr or fixed monthly
+    let wd=0;
+    if(withdrawing){
+      if(wdMode==='pct'&&wdPct>0) wd=(val*(wdPct/100))/12;
+      else if(wdMode==='fixed') wd=wdMo;
+    }
+    const growthAmt=val*rate; // annual growth on current balance
+    const phase=withdrawing?'Draw':(contributing?'Add':'Coast');
+    rows.push({y,age,yr,val:Math.max(val,0),mo,wd,phase,contributing,withdrawing,growthAmt,wdAnnual:wd*12});
+    if(y>0){totalContrib+=mo*12;totalWithdraw+=wd*12;}
+    val=val*(1+rate)+(mo*12)-(wd*12);
+    val=Math.max(val,0);
+  }
+  const pts=rows.map(r=>r.val);
+
+  // Draw chart
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.offsetWidth||300,H=200;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const ctx=cv.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const maxV=Math.max(...pts)*1.08,minV=0;
+  const pL=58,pR=10,pT=16,pB=30;
+  const xf=i=>pL+(W-pL-pR)*(i/years);
+  const yf=v=>pT+(H-pT-pB)*(1-(Math.max(v,0)-minV)/(maxV-minV||1));
+  ctx.clearRect(0,0,W,H);
+
+  // Zone fills
+  const contribEnd=stopY>0?Math.min(stopY,years):years;
+  const wdStart=wdY>0?Math.min(wdY,years):years;
+  const drawZone=(from,to,col)=>{
+    if(from>=to||from>years)return;
+    const t=Math.min(to,years);
+    ctx.fillStyle=col;ctx.beginPath();
+    for(let i=from;i<=t;i++){const px=xf(i),py=yf(pts[i]);i===from?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+    ctx.lineTo(xf(t),H-pB);ctx.lineTo(xf(from),H-pB);ctx.closePath();ctx.fill();
+  };
+  drawZone(0,contribEnd,color+'30');
+  if(stopY>0&&wdY>0&&stopY<wdY)drawZone(contribEnd,wdStart,'#F2B23E15');
+  if(wdY>0)drawZone(wdStart,years,'#FF5A5A15');
+
+  // Grid lines
+  ctx.setLineDash([]);
+  for(let i=0;i<=4;i++){
+    const v=minV+(maxV-minV)*(i/4);
+    ctx.strokeStyle='#1A2235';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(pL,yf(v));ctx.lineTo(W-pR,yf(v));ctx.stroke();
+    const label=v>=1000000?'$'+(v/1000000).toFixed(1)+'M':v>=1000?'$'+Math.round(v/1000)+'k':'$'+Math.round(v);
+    ctx.fillStyle='#3E4A5E';ctx.font=`10px ui-monospace,monospace`;ctx.textAlign='right';
+    ctx.fillText(label,pL-4,yf(v)+3);
+  }
+
+  // X axis — show age
+  ctx.textAlign='center';ctx.fillStyle='#3E4A5E';ctx.font=`10px ui-monospace,monospace`;
+  const step=Math.ceil(years/5);
+  for(let i=0;i<=years;i+=step){
+    ctx.fillText(`${CURRENT_AGE+i}`,xf(i),H-8);
+  }
+  ctx.fillStyle='#2A3040';ctx.fillRect(pL,H-pB+2,W-pL-pR,12);
+  ctx.fillStyle='#3E4A5E';ctx.fillText('age →',W-pR-12,H-8);
+
+  // Main line
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.setLineDash([]);
+  ctx.beginPath();
+  pts.forEach((v,i)=>{const px=xf(i),py=yf(v);i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);});
+  ctx.stroke();
+
+  // Phase markers
+  const drawMarker=(yr,col,label)=>{
+    if(yr<=0||yr>years)return;
+    const px=xf(yr);
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(px,pT-4);ctx.lineTo(px,H-pB);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.font=`bold 9px ui-monospace,monospace`;ctx.textAlign='center';
+    ctx.fillText(label,px,pT-6);
+  };
+  if(stopY>0) drawMarker(stopY,'#F2B23E',`■ stop`);
+  if(wdY>0) drawMarker(wdY,'#FF5A5A',`▼ draw`);
+
+  // End dot
+  ctx.fillStyle=color;ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(xf(years),yf(pts[years]),4,0,Math.PI*2);ctx.fill();
+
+  // Stats + year-by-year table
+  if(st){
+    const endVal=pts[years];
+    const marketGain=endVal-startVal-totalContrib+totalWithdraw;
+    const withdrawDesc=wdMode==='pct'?`${wdPct}% of balance/yr (scales with account)`:`Fixed ${f$(wdMo,0)}/mo`;
+
+    const tableRows=rows.slice(1).map(r=>{
+      const phColor=r.withdrawing?'var(--red)':r.contributing?'var(--green)':'var(--gold)';
+      const phLabel=r.phase;
+      const netGrowth=r.growthAmt-(r.wdAnnual)+(r.mo*12);
+      const growing=netGrowth>=0;
+      return`<tr style="border-bottom:1px solid var(--line)">
+        <td style="padding:5px 4px;color:var(--dim);font-size:11px;font-weight:600">${r.age}</td>
+        <td style="padding:5px 4px;color:var(--faint);font-size:10px">${r.yr}</td>
+        <td style="padding:5px 4px;font-size:11px;color:${phColor};font-weight:600">${phLabel}</td>
+        <td style="padding:5px 4px;font-size:11px;text-align:right;font-family:var(--mono);font-weight:600">${f$(r.val,0)}</td>
+        <td style="padding:5px 4px;font-size:11px;text-align:right;font-family:var(--mono);color:var(--green)">+${f$(r.growthAmt,0)}</td>
+        <td style="padding:5px 4px;font-size:11px;text-align:right;font-family:var(--mono);color:${r.wd>0?'var(--red)':'var(--faint)'}">${r.wd>0?'−'+f$(r.wd*12,0):'—'}</td>
+        <td style="padding:5px 4px;font-size:11px;text-align:right;font-family:var(--mono);color:${growing?'var(--green)':'var(--red)'};font-weight:700">${growing?'▲':'▼'}</td>
+      </tr>`;
+    }).join('');
+
+    st.innerHTML=`
+      <div class="stat-grid" style="margin-bottom:12px">
+        <div class="stat-cell"><div class="h-label">Value @ age ${CURRENT_AGE+years}</div><div class="h-val" style="color:${color}">${f$(endVal,0)}</div></div>
+        <div class="stat-cell"><div class="h-label">Total added</div><div class="h-val green">+${f$(totalContrib,0)}</div></div>
+        <div class="stat-cell"><div class="h-label">Total drawn</div><div class="h-val ${totalWithdraw>0?'red':''}">−${f$(totalWithdraw,0)}</div></div>
+        <div class="stat-cell"><div class="h-label">Market gains</div><div class="h-val green">+${f$(marketGain,0)}</div></div>
+      </div>
+      ${wdY>0?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:var(--dim)">
+        <span style="color:var(--gold);font-weight:700">Withdrawal mode:</span> ${withdrawDesc}
+        ${wdMode==='pct'&&wdPct>0&&rate>0?`<span style="margin-left:8px;color:${rate*100>wdPct?'var(--green)':'var(--red)'};font-weight:700">${rate*100>wdPct?'✓ Account grows — return ('+((rate)*100).toFixed(1)+'%) > draw ('+wdPct+'%)':'⚠ Account shrinks — draw ('+wdPct+'%) > return ('+(rate*100).toFixed(1)+'%)'}</span>`:''}
+      </div>`:''}
+      <div style="font-size:11px;font-weight:700;color:var(--faint);margin-bottom:6px;letter-spacing:.08em;text-transform:uppercase">Year-by-year breakdown</div>
+      <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--line)">
+        <table style="width:100%;border-collapse:collapse;background:var(--soft)">
+          <thead>
+            <tr style="background:var(--panel)">
+              <th style="padding:6px 4px;font-size:10px;color:var(--faint);text-align:left;font-weight:600">AGE</th>
+              <th style="padding:6px 4px;font-size:10px;color:var(--faint);text-align:left;font-weight:600">YR</th>
+              <th style="padding:6px 4px;font-size:10px;color:var(--faint);text-align:left;font-weight:600">PHASE</th>
+              <th style="padding:6px 4px;font-size:10px;color:var(--faint);text-align:right;font-weight:600">BALANCE</th>
+              <th style="padding:6px 4px;font-size:10px;color:var(--green);text-align:right;font-weight:600">GROWTH</th>
+              <th style="padding:6px 4px;font-size:10px;color:var(--red);text-align:right;font-weight:600">DRAWN</th>
+              <th style="padding:6px 4px;font-size:10px;color:var(--faint);text-align:right;font-weight:600">NET</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:10px">
+        <span style="color:${color}">■ Contributing</span>
+        <span style="color:var(--gold)">■ Coasting</span>
+        <span style="color:var(--red)">■ Withdrawing</span>
+        <span style="color:var(--green)">▲ Account growing</span>
+        <span style="color:var(--red)">▼ Account shrinking</span>
+      </div>`;
+  }
+}
+
+// ============================================================
+// GOALS PAGE
+// ============================================================
+function vaProjected(targetAge){
+  // projects VA benefit from current age 36 to targetAge with COLA, applying phaseouts
+  const currentAge=36;
+  let val=S.goals.va.current;
+  const nowYear=new Date().getFullYear();
+  for(let a=currentAge+1;a<=targetAge;a++){
+    const yr=nowYear+(a-currentAge);
+    const rate=yr===2027?S.goals.va.cola2027:S.goals.va.cola;
+    val=val*(1+(rate/100));
+    // apply phaseouts at exact age
+    S.goals.va.phaseouts.forEach(p=>{if(p.age===a)val-=p.amount;});
+  }
+  return Math.max(val,0);
+}
+
+function calcSSAmount(){
+  const g=S.goals;
+  const ss=g.ss||{type:'ssdi',pia:2412,customAmount:0,approved:false};
+  if(!ss.approved) return 0;
+  const types={ssdi:ss.pia,ss62:Math.round(ss.pia*0.70),ss67:ss.pia,ss70:Math.round(ss.pia*1.24),custom:ss.customAmount||0};
+  return types[ss.type]||0;
+}
+
+function calcMonthlyFloor(){
+  const g=S.goals;
+  const vaAtFI=vaProjected(g.fiAge);
+  const ssAmt=calcSSAmount();
+  const cerf=g.cerf.draws;
+  const custom=g.customIncome.reduce((s,r)=>s+(Number(r.amount)||0),0);
+  return vaAtFI+ssAmt+cerf+custom;
+}
+
+function renderGoalsCrypto(){
+  const cr=computeCrypto();
+  const cryptoInv=cr.reduce((s,r)=>s+r.invested,0);
+  const cryptoVal=cr.reduce((s,r)=>s+r.value,0);
+  const g=S.goals;
+  const cryptoRecPct=Math.min((cryptoVal/cryptoInv)*100,999);
+  const xrpSellable=S.crypto.xrp.amount-g.cryptoMoonshot;
+  return`
+  <div class="card">
+    <div class="stat-grid" style="margin-bottom:10px">
+      <div class="stat-cell"><div class="h-label">Invested</div><div class="h-val">${f$(cryptoInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Current Value</div><div class="h-val">${f$(cryptoVal,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">P/L</div><div class="h-val ${clr(cryptoVal-cryptoInv)}">${(cryptoVal-cryptoInv>=0?'+':'')+f$(cryptoVal-cryptoInv,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Recovery</div><div class="h-val gold">${cryptoRecPct.toFixed(1)}%</div></div>
+    </div>
+    <div class="rec-bar"><div class="rec-fill" style="width:${Math.min(cryptoRecPct,100)}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--faint);font-family:var(--mono);margin-top:4px;margin-bottom:14px">
+      <span>$0</span><span>breakeven ${f$(cryptoInv,0)}</span>
+    </div>
+    <div class="field"><div class="field-label">XRP moonshot hold (shares to keep forever)</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" step="1" value="${g.cryptoMoonshot}" onchange="updGoal('cryptoMoonshot',this.value)" style="width:100px">
+        <span style="font-size:12px;color:var(--dim)">${fn(xrpSellable,1)} sell-able remaining</span>
+      </div>
+    </div>
+  </div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim)">Strategy: sell enough XRP/ETH/SOL on the next bull cycle to recover full ${f$(cryptoInv,0)} invested. Everything left after that is house money. 100 XRP rides forever as a moonshot.</div>
+  </div>`;
+}
+
+function renderGoalsAge40(){
+  const cr=computeCrypto(),ro=computeRoth(),br=computeBrok();
+  const cryptoVal=cr.reduce((s,r)=>s+r.value,0);
+  const rothVal=ro.reduce((s,r)=>s+r.value,0);
+  const brokVal=br.reduce((s,r)=>s+r.value,0);
+  const r457Val=(S.roth457&&S.roth457.balance)||0;
+  const a401Val=(S.plan401a&&S.plan401a.balance)||0;
+  const g=S.goals;
+  const nowYr=new Date().getFullYear();
+  const CURRENT_AGE=36;
+  // ensure customGoals exists
+  if(!g.customGoals)g.customGoals=[{label:'Age 40 Portfolio (Roth IRA + Brokerage)',targetAge:40,minAmount:65000,maxAmount:115000,excludeAccounts:['crypto','r457','a401']}];
+  const accountMap={roth:rothVal,brokerage:brokVal,crypto:cryptoVal,r457:r457Val,a401:a401Val};
+  const accountLabels={roth:'Roth IRA',brokerage:'Brokerage',crypto:'Crypto',r457:'Roth 457',a401:'401a'};
+  const allAccounts=['roth','brokerage','r457','a401','crypto'];
+  return`
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim)">Set age-based portfolio goals. Each goal tracks a custom set of accounts. Add as many goals as you want — update them anytime as your plan evolves.</div>
+  </div>
+  ${g.customGoals.map((goal,gi)=>{
+    const included=allAccounts.filter(a=>!goal.excludeAccounts||!goal.excludeAccounts.includes(a));
+    const current=included.reduce((s,a)=>s+(accountMap[a]||0),0);
+    const pct=Math.min((current/(goal.minAmount||1))*100,100);
+    const yearsLeft=Math.max((goal.targetAge||40)-CURRENT_AGE,0);
+    const targetYr=nowYr+yearsLeft;
+    return`
+    <div class="card" style="position:relative">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div style="flex:1;margin-right:8px">
+          <div class="field-label" style="margin-bottom:4px">Goal label</div>
+          <input type="text" value="${goal.label}" onchange="updCustomGoal(${gi},'label',this.value)" style="font-size:13px;font-weight:600">
+        </div>
+        <button class="x-btn" onclick="rmCustomGoal(${gi})" style="margin-top:18px">✕</button>
+      </div>
+      <div class="row3" style="margin-bottom:10px">
+        <div class="field"><div class="field-label">Target age</div>
+          <input type="number" step="1" value="${goal.targetAge||40}" onchange="updCustomGoal(${gi},'targetAge',this.value)">
+          <div style="font-size:10px;color:var(--faint);margin-top:2px">${targetYr} · ${yearsLeft}y away</div>
+        </div>
+        <div class="field"><div class="field-label">Min target $</div>
+          <input type="number" step="1000" value="${goal.minAmount||0}" onchange="updCustomGoal(${gi},'minAmount',this.value)"></div>
+        <div class="field"><div class="field-label">Max target $</div>
+          <input type="number" step="1000" value="${goal.maxAmount||0}" onchange="updCustomGoal(${gi},'maxAmount',this.value)"></div>
+      </div>
+      <div class="field-label" style="margin-bottom:6px">Include accounts</div>
+      <div class="chips" style="margin-bottom:10px">
+        ${allAccounts.map(a=>{
+          const inc=!goal.excludeAccounts||!goal.excludeAccounts.includes(a);
+          return`<div class="chip ${inc?'active':''}" onclick="toggleGoalAccount(${gi},'${a}')">${accountLabels[a]}</div>`;
+        }).join('')}
+      </div>
+      <div class="stat-grid" style="margin-bottom:8px">
+        ${included.map(a=>`<div class="stat-cell"><div class="h-label">${accountLabels[a]}</div><div class="h-val">${f$(accountMap[a],0)}</div></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:13px;font-weight:700">Combined: ${f$(current,0)}</span>
+        <span style="font-size:12px;color:${current>=goal.minAmount?'var(--green)':'var(--gold)'}">
+          ${current>=goal.minAmount?'✓ Min reached':'Need '+f$(Math.max((goal.minAmount||0)-current,0),0)+' more'}
+        </span>
+      </div>
+      <div class="rec-bar"><div class="rec-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--faint);font-family:var(--mono);margin-top:4px">
+        <span>${f$(current,0)} now</span>
+        <span>${f$(goal.minAmount,0)} min · ${f$(goal.maxAmount,0)} max by age ${goal.targetAge}</span>
+      </div>
+      ${yearsLeft>0?`<div style="font-size:11px;color:var(--dim);margin-top:6px">Monthly needed (additional): <span style="color:var(--gold);font-weight:700">${f$(Math.max((goal.minAmount||0)-current,0)/(yearsLeft*12),0)}/mo</span></div>`:''}
+    </div>`;
+  }).join('')}
+  <button class="btn btn-gold" onclick="addCustomGoal()">+ Add new goal</button>`;
+}
+
+function renderGoalsVA(){
+  const g=S.goals;
+  const nowYr=new Date().getFullYear();
+  const CURRENT_AGE=36;
+  const projAges=[];
+  for(let a=38;a<=100;a+=2) projAges.push(a);
+  // Also include exact phase-out ages
+  g.va.phaseouts.forEach(p=>{if(!projAges.includes(p.age))projAges.push(p.age);});
+  projAges.sort((a,b)=>a-b);
+  return`
+  <div class="card">
+    <div style="font-weight:700;color:var(--gold);margin-bottom:12px">VA Benefit Settings</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Current monthly benefit $</div>
+        <input type="number" step="0.01" value="${g.va.current}" onchange="updGoalNested('va','current',this.value)"></div>
+      <div class="field"><div class="field-label">Avg annual COLA %</div>
+        <input type="number" step="0.1" value="${g.va.cola}" onchange="updGoalNested('va','cola',this.value)"></div>
+    </div>
+    <div class="field"><div class="field-label">2027 COLA % (next known estimate)</div>
+      <input type="number" step="0.1" value="${g.va.cola2027}" onchange="updGoalNested('va','cola2027',this.value)"></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:10px">Dependent Phase-Outs</div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:10px">Each daughter turning 18 reduces your benefit. Edit below or add new entries.</div>
+    ${g.va.phaseouts.map((p,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px;background:var(--soft);border-radius:8px">
+      <div style="flex:1">
+        <div class="field-label" style="margin-bottom:4px">Your age triggered</div>
+        <input type="number" step="1" value="${p.age}" onchange="updPhaseout(${i},'age',this.value)" style="width:80px">
+      </div>
+      <div style="flex:1">
+        <div class="field-label" style="margin-bottom:4px">Reduction $/mo</div>
+        <input type="number" step="1" value="${p.amount}" onchange="updPhaseout(${i},'amount',this.value)" style="width:80px">
+      </div>
+      <div style="font-size:10px;color:var(--faint);text-align:right">
+        Age ${p.age}<br>${nowYr+(p.age-CURRENT_AGE)}
+      </div>
+      <button class="x-btn" onclick="rmPhaseout(${i})">✕</button>
+    </div>`).join('')}
+    <button class="btn btn-soft btn-sm" onclick="addPhaseout()">+ Add phase-out</button>
+  </div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim);margin-bottom:10px;font-weight:700">VA Benefit Projection — Age 36 to 100</div>
+    <div style="overflow-x:auto;border-radius:8px;border:1px solid var(--line)">
+      <table style="width:100%;border-collapse:collapse;background:var(--soft)">
+        <thead>
+          <tr style="background:var(--panel)">
+            <th style="padding:6px 8px;font-size:10px;color:var(--faint);text-align:left;font-weight:600">AGE</th>
+            <th style="padding:6px 8px;font-size:10px;color:var(--faint);text-align:left;font-weight:600">YEAR</th>
+            <th style="padding:6px 8px;font-size:10px;color:var(--faint);text-align:right;font-weight:600">MONTHLY</th>
+            <th style="padding:6px 8px;font-size:10px;color:var(--faint);text-align:right;font-weight:600">ANNUAL</th>
+            <th style="padding:6px 8px;font-size:10px;color:var(--faint);text-align:left;font-weight:600">NOTE</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${projAges.filter(a=>a>CURRENT_AGE).map(age=>{
+            const projected=vaProjected(age);
+            const po=g.va.phaseouts.find(p=>p.age===age);
+            const isFI=age===g.fiAge;
+            return`<tr style="border-bottom:1px solid var(--line);background:${isFI?'rgba(242,178,62,0.06)':'transparent'}">
+              <td style="padding:6px 8px;font-size:12px;font-weight:${isFI?700:400};color:${isFI?'var(--gold)':'var(--text)'}">${age}</td>
+              <td style="padding:6px 8px;font-size:11px;color:var(--faint)">${nowYr+(age-CURRENT_AGE)}</td>
+              <td style="padding:6px 8px;font-size:12px;text-align:right;font-family:var(--mono);font-weight:600;color:var(--gold)">${f$(projected,0)}</td>
+              <td style="padding:6px 8px;font-size:11px;text-align:right;font-family:var(--mono);color:var(--dim)">${f$(projected*12,0)}</td>
+              <td style="padding:6px 8px;font-size:10px;color:${po?'var(--red)':isFI?'var(--gold)':'var(--faint)'}">
+                ${po?`−$${po.amount}/mo phase-out`:isFI?'← FI target age':''}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:8px">Projected using ${g.va.cola}% avg COLA (${g.va.cola2027}% for 2027). COLA compounding outpaces phase-out reductions in total dollar terms.</div>
+  </div>`;
+}
+
+function renderGoalsIncome(){
+  const g=S.goals;
+  const vaAtFI=vaProjected(g.fiAge);
+  const totalFloor=calcMonthlyFloor();
+  const ss=g.ss||{type:'ssdi',pia:2412,customAmount:0,approved:false,drawAge:48};
+  const ssAmt=calcSSAmount();
+  const ssTypes={ssdi:'SSDI',ss62:'SS at 62',ss67:'SS at 67 (FRA)',ss70:'SS at 70',custom:'SS Custom'};
+  const ssColors={ssdi:'var(--green)',ss62:'var(--gold)',ss67:'var(--blue)',ss70:'var(--purple)',custom:'var(--dim)'};
+  return`
+  <div class="card">
+    <div class="row2" style="margin-bottom:14px">
+      <div class="field"><div class="field-label">FI target age</div>
+        <input type="number" step="1" value="${g.fiAge}" onchange="updGoal('fiAge',this.value)"></div>
+      <div class="stat-cell">
+        <div class="h-label">Monthly floor at age ${g.fiAge}</div>
+        <div class="h-val green">${f$(totalFloor,0)}/mo</div>
+      </div>
+    </div>
+    ${[
+      {label:'VA Benefit',val:vaAtFI,color:'var(--gold)',note:`projected @ age ${g.fiAge} with COLA`},
+      {label:ssTypes[ss.type]||'SSDI/SS',val:ssAmt,color:ssColors[ss.type]||'var(--green)',note:ss.approved?`drawing @ age ${ss.drawAge}`:'not yet approved — set to $0 until approved'},
+      {label:'CERF 457 draws',val:g.cerf.draws,color:'#A78BFA',note:'tax-free Roth 457 withdrawals'},
+      ...g.customIncome.map(r=>({label:r.label,val:Number(r.amount)||0,color:'var(--blue)',note:'custom income'})),
+    ].map(r=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+      <div><div style="font-weight:600">${r.label}</div><div style="font-size:11px;color:var(--faint)">${r.note}</div></div>
+      <span style="font-family:var(--mono);font-weight:700;color:${r.color};font-size:15px">${f$(r.val,0)}/mo</span>
+    </div>`).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px">
+      <span style="font-weight:700;font-size:16px">Total guaranteed floor</span>
+      <span style="font-family:var(--mono);font-weight:700;font-size:20px;color:var(--green)">${f$(totalFloor,0)}/mo</span>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:6px">+ CERF pension ${f$(g.cerf.pension,0)}/mo activates at age ${g.cerf.pensionAge} → floor becomes <span style="color:var(--text);font-weight:600">${f$(totalFloor+g.cerf.pension,0)}/mo</span></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:10px">Other Income Sources</div>
+    ${g.customIncome.length===0?`<div style="font-size:12px;color:var(--faint);margin-bottom:10px">No custom income sources added yet.</div>`:''}
+    ${g.customIncome.map((row,i)=>`
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px">
+      <div style="flex:1"><div class="field-label">Label</div>
+        <input type="text" value="${row.label}" onchange="updCustomIncome(${i},'label',this.value)"></div>
+      <div style="width:90px"><div class="field-label">$/mo</div>
+        <input type="number" value="${row.amount}" onchange="updCustomIncome(${i},'amount',this.value)"></div>
+      <button class="x-btn" onclick="rmCustomIncome(${i})">✕</button>
+    </div>`).join('')}
+    <button class="btn btn-soft btn-sm" onclick="addCustomIncome()">+ Add income source</button>
+  </div>`;
+}
+
+function renderGoalsSSdi(){
+  const g=S.goals;
+  const ss=g.ss||{type:'ssdi',drawAge:48,pia:2412,approved:false,customAmount:0,note:''};
+  const nowYr=new Date().getFullYear();
+  const CURRENT_AGE=36;
+  // Calculate monthly amount based on type
+  const ssTypes={
+    ssdi:{label:'SSDI (Disability)',desc:'Full PIA — no early-claim reduction. File when you stop working.',color:'var(--green)',calc:()=>ss.pia},
+    ss62:{label:'Social Security at 62',desc:'~30% permanent reduction from full PIA. Early claiming locks in a lower amount forever.',color:'var(--gold)',calc:()=>Math.round(ss.pia*0.70)},
+    ss67:{label:'Social Security at 67 (FRA)',desc:'Full PIA. Waiting until FRA maximizes your base benefit.',color:'var(--blue)',calc:()=>ss.pia},
+    ss70:{label:'Social Security at 70',desc:'~124% of PIA. Maximum possible if you delay past FRA.',color:'var(--purple)',calc:()=>Math.round(ss.pia*1.24)},
+    custom:{label:'Custom / Unknown',desc:'Enter the exact monthly amount you expect. Update as you learn more.',color:'var(--dim)',calc:()=>ss.customAmount||0},
+  };
+  const current=ssTypes[ss.type]||ssTypes.ssdi;
+  const monthlyAmt=current.calc();
+  return`
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Social Security / SSDI Type</div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:12px">Select the scenario you expect or are planning for. You can change this anytime as your situation becomes clearer.</div>
+    ${Object.entries(ssTypes).map(([key,st])=>`
+    <div onclick="updSSType('${key}')" style="display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;margin-bottom:6px;cursor:pointer;background:${ss.type===key?'var(--soft)':'transparent'};border:1px solid ${ss.type===key?st.color:'var(--line)'}">
+      <div style="width:16px;height:16px;border-radius:50%;border:2px solid ${st.color};background:${ss.type===key?st.color:'transparent'};flex-shrink:0;margin-top:2px"></div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px;color:${st.color}">${st.label}</div>
+        <div style="font-size:11px;color:var(--faint);margin-top:2px">${st.desc}</div>
+        ${ss.type===key?`<div style="font-family:var(--mono);font-weight:700;font-size:15px;color:${st.color};margin-top:6px">${f$(monthlyAmt,0)}/mo</div>`:''}
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Amounts & Settings</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Your PIA (from SSA.gov) $/mo</div>
+        <input type="number" step="1" value="${ss.pia}" onchange="updSSField('pia',this.value)">
+        <div style="font-size:10px;color:var(--faint);margin-top:3px">FRA benefit shown at SSA.gov — your baseline</div>
+      </div>
+      <div class="field"><div class="field-label">Expected draw age</div>
+        <input type="number" step="1" min="36" max="70" value="${ss.drawAge||48}" onchange="updSSField('drawAge',this.value)">
+        <div style="font-size:10px;color:var(--faint);margin-top:3px">${nowYr+(( ss.drawAge||48)-CURRENT_AGE)} · ${(ss.drawAge||48)-CURRENT_AGE}y from now</div>
+      </div>
+    </div>
+    ${ss.type==='custom'?`
+    <div class="field"><div class="field-label">Custom monthly amount $</div>
+      <input type="number" step="1" value="${ss.customAmount||0}" onchange="updSSField('customAmount',this.value)">
+    </div>`:''}
+    <div class="field"><div class="field-label">Status / notes</div>
+      <select onchange="updSSField('approved',this.value==='true')" style="margin-bottom:6px">
+        <option value="false" ${!ss.approved?'selected':''}>Not yet filed / pending</option>
+        <option value="true" ${ss.approved?'selected':''}>Approved — currently receiving</option>
+      </select>
+      <input type="text" placeholder="e.g. Will file when I stop working around age 48" value="${ss.note||''}" onchange="updSSField('note',this.value)">
+    </div>
+  </div>
+
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim);margin-bottom:8px;font-weight:700">Comparison: all your SS options at PIA ${f$(ss.pia,0)}</div>
+    ${Object.entries(ssTypes).filter(([k])=>k!=='custom').map(([key,st])=>{
+      const amt=st.calc();
+      const isSelected=ss.type===key;
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)">
+        <span style="font-size:12px;color:${isSelected?st.color:'var(--dim)'};font-weight:${isSelected?700:400}">${st.label}</span>
+        <span style="font-family:var(--mono);font-weight:700;color:${isSelected?st.color:'var(--faint)'}">${f$(amt,0)}/mo${isSelected?' ←':''}</span>
+      </div>`;
+    }).join('')}
+    <div style="font-size:11px;color:var(--faint);margin-top:8px">
+      ✓ VA and SS/SSDI do not offset each other — you receive both in full.<br>
+      ✓ 100% P&T VA rating gives expedited SSDI processing.<br>
+      ✓ SSDI converts to retirement at FRA (67) at the same dollar amount.
+    </div>
+  </div>`;
+}
+
+function renderGoalsCerf(){
+  const g=S.goals;
+  return`
+  <div class="card">
+    <div style="font-weight:700;color:#A78BFA;margin-bottom:12px">CERF Pension Settings</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Monthly pension $/mo</div>
+        <input type="number" step="50" value="${g.cerf.pension}" onchange="updGoalNested('cerf','pension',this.value)"></div>
+      <div class="field"><div class="field-label">Pension start age</div>
+        <input type="number" step="1" value="${g.cerf.pensionAge}" onchange="updGoalNested('cerf','pensionAge',this.value)"></div>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:4px">CERF pension activates at age ${g.cerf.pensionAge} (${new Date().getFullYear()+(g.cerf.pensionAge-36)}) and adds ${f$(g.cerf.pension,0)}/mo guaranteed to your income floor.</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Roth 457 Draw Settings</div>
+    <div class="field"><div class="field-label">Planned monthly draw from Roth 457 (at FI age ${g.fiAge})</div>
+      <input type="number" step="50" value="${g.cerf.draws}" onchange="updGoalNested('cerf','draws',this.value)">
+      <div style="font-size:10px;color:var(--dim);margin-top:4px">Roth 457 draws are tax-free. Coordinate with Projections tab to find a sustainable withdrawal rate.</div>
+    </div>
+    <div class="field"><div class="field-label">Biweekly Roth 457 contribution (current)</div>
+      <input type="number" step="50" value="${g.roth457&&g.roth457.biweekly||300}" onchange="updGoalNested('roth457','biweekly',this.value)">
+    </div>
+  </div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim)">
+      <div style="font-weight:700;color:var(--text);margin-bottom:6px">Your CERF retirement stack:</div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+        <span>Roth 457 draws (tax-free)</span><span style="color:#A78BFA;font-weight:700">${f$(g.cerf.draws,0)}/mo</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0">
+        <span>CERF Pension @ age ${g.cerf.pensionAge}</span><span style="color:#A78BFA;font-weight:700">${f$(g.cerf.pension,0)}/mo</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);margin-top:4px">
+        <span style="font-weight:700">CERF total</span><span style="color:var(--text);font-weight:700">${f$(g.cerf.draws+g.cerf.pension,0)}/mo</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// CREDIT & BANKING PAGE
+// ============================================================
+window.creditTab=(t,el)=>{
+  creditTabActive=t;
+  document.querySelectorAll('#page-credit .itab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCreditPage();
+};
+function renderCreditPage(){
+  const el=document.getElementById('credit-content');
+  if(!el)return;
+  if(creditTabActive==='cards') el.innerHTML=renderCreditCards();
+  else if(creditTabActive==='checking') el.innerHTML=renderChecking();
+  else if(creditTabActive==='mortgage') el.innerHTML=renderMortgage();
+  else if(creditTabActive==='vehicles') el.innerHTML=renderVehicles();
+  else if(creditTabActive==='networth') el.innerHTML=renderNetWorth();
+}
+
+function renderCreditCards(){
+  const cards=S.creditCards||[];
+  const totalBalance=cards.reduce((s,c)=>s+c.balance,0);
+  const totalLimit=cards.reduce((s,c)=>s+c.limit,0);
+  const totalAvail=totalLimit-totalBalance;
+  const utilPct=totalLimit>0?(totalBalance/totalLimit)*100:0;
+  const utilColor=utilPct<30?'var(--green)':utilPct<50?'var(--gold)':'var(--red)';
+  return`
+  <!-- Summary -->
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Total owed</div><div class="h-val red">${f$(totalBalance,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">Total limit</div><div class="h-val">${f$(totalLimit,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Available</div><div class="h-val green">${f$(totalAvail,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Utilization</div><div class="h-val" style="color:${utilColor}">${utilPct.toFixed(1)}%</div></div>
+    </div>
+    <div class="prog-track" style="margin-top:12px">
+      <div class="prog-fill" style="width:${Math.min(utilPct,100)}%;background:${utilColor}"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-top:4px;font-family:var(--mono)">
+      <span>$0</span>
+      <span>${utilPct.toFixed(1)}% used of ${f$(totalLimit,0)} total</span>
+    </div>
+    <div style="font-size:11px;margin-top:8px;color:${utilPct<30?'var(--green)':utilPct<50?'var(--gold)':'var(--red)'}">
+      ${utilPct<10?'✓ Excellent — under 10% utilization':utilPct<30?'✓ Good — under 30% utilization':utilPct<50?'⚠ Fair — aim to get below 30%':'⚠ High — above 50% hurts credit score'}
+    </div>
+  </div>
+
+  <!-- Individual cards -->
+  ${cards.map((c,i)=>{
+    const avail=c.limit-c.balance;
+    const util=c.limit>0?(c.balance/c.limit)*100:0;
+    const uc=util<30?'var(--green)':util<50?'var(--gold)':'var(--red)';
+    return`
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:10px;background:${c.color}22;border:1px solid ${c.color}44;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <span style="font-size:16px">${c.id==='apple'?'🍎':'💳'}</span>
+        </div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">${c.name}</div>
+          <div style="font-size:11px;color:var(--faint)">${c.issuer}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);font-weight:700;font-size:16px;color:${c.balance>0?'var(--red)':'var(--green)'}">${c.balance===0?'$0.00':f$(c.balance,2)}</div>
+          <div style="font-size:10px;color:var(--faint)">of ${f$(c.limit,0)} limit</div>
+        </div>
+      </div>
+
+      <!-- Utilization bar -->
+      <div class="prog-track" style="margin-bottom:4px">
+        <div class="prog-fill" style="width:${Math.min(util,100)}%;background:${uc}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-bottom:12px;font-family:var(--mono)">
+        <span>${util.toFixed(1)}% used</span><span>${f$(avail,0)} available</span>
+      </div>
+
+      <!-- Editable fields -->
+      <div class="row3">
+        <div class="field"><div class="field-label">Balance $</div>
+          <input type="number" step="0.01" min="0" value="${c.balance}" onchange="updCard(${i},'balance',this.value)"></div>
+        <div class="field"><div class="field-label">Credit limit $</div>
+          <input type="number" step="100" min="0" value="${c.limit}" onchange="updCard(${i},'limit',this.value)"></div>
+        <div class="field"><div class="field-label">APR %</div>
+          <input type="number" step="0.1" min="0" placeholder="0" value="${c.apr||''}" onchange="updCard(${i},'apr',this.value)"></div>
+      </div>
+      <div class="field"><div class="field-label">Card name (editable)</div>
+        <input type="text" value="${c.name}" onchange="updCard(${i},'name',this.value)"></div>
+
+      ${c.balance>0&&c.apr>0?`
+      <div style="background:var(--soft);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--dim)">
+        💸 Interest at ${c.apr}% APR: ~${f$(c.balance*(c.apr/100)/12,2)}/mo if only minimum paid
+      </div>`:''}
+    </div>`;
+  }).join('')}
+
+  <button class="btn btn-gold" onclick="addCard()">+ Add a card</button>`;
+}
+
+function renderChecking(){
+  const accounts=S.checking||[];
+  const totalCash=accounts.reduce((s,a)=>s+a.balance,0);
+  return`
+  <div class="card">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Total cash</div><div class="h-val green">${f$(totalCash,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">Accounts</div><div class="h-val">${accounts.length}</div></div>
+    </div>
+  </div>
+
+  ${accounts.map((a,i)=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--blue-a);border:1px solid rgba(91,157,255,.3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🏦</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px">${a.name}</div>
+        <div style="font-size:11px;color:var(--faint)">Checking ···· ${a.lastFour}</div>
+      </div>
+      <div style="font-family:var(--mono);font-weight:700;font-size:20px;color:var(--green)">${f$(a.balance,2)}</div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Current balance $</div>
+        <input type="number" step="0.01" value="${a.balance}" onchange="updChecking(${i},'balance',this.value)"></div>
+      <div class="field"><div class="field-label">Account name</div>
+        <input type="text" value="${a.name}" onchange="updChecking(${i},'name',this.value)"></div>
+    </div>
+    <div class="field"><div class="field-label">Last 4 digits</div>
+      <input type="text" maxlength="4" value="${a.lastFour}" onchange="updChecking(${i},'lastFour',this.value)" style="width:80px"></div>
+  </div>`).join('')}
+
+  <button class="btn btn-gold" onclick="addChecking()">+ Add account</button>`;
+}
+
+function renderMetals(){
+  const metals=S.preciousMetals||[
+    {id:'gold',name:'Gold',symbol:'XAU',oz:5,avgCostOz:0,color:'#F2B23E',icon:'🥇'},
+    {id:'silver',name:'Silver',symbol:'XAG',oz:5,avgCostOz:0,color:'#C0C0C0',icon:'🥈'},
+  ];
+  const spotPrices={gold:liveMetals.gold||4356.62, silver:liveMetals.silver||70.57};
+  const isLive=metalStatus==='live';
+  const totalValue=metals.reduce((s,m)=>s+(m.oz*(spotPrices[m.id]||0)),0);
+  const totalCost=metals.reduce((s,m)=>s+(m.oz*(m.avgCostOz||0)),0);
+  const totalPL=totalCost>0?totalValue-totalCost:0;
+
+  return`
+  <!-- Summary -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="font-size:28px">⚜️</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:16px">Precious Metals</div>
+        <div style="font-size:11px;color:var(--faint)">Physical holdings · Troy ounces · ${isLive?'Live spot':'Last known spot'} prices</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--mono);font-weight:700;font-size:20px;color:var(--gold)">${f$(totalValue,2)}</div>
+        ${totalCost>0?`<div style="font-size:11px;font-family:var(--mono)" class="${clr(totalPL)}">${totalPL>=0?'+':''}${f$(totalPL,2)}</div>`:''}
+      </div>
+    </div>
+    <div class="stat-grid">
+      ${metals.map(m=>{
+        const sp=spotPrices[m.id]||0;
+        const val=m.oz*sp;
+        return`<div class="stat-cell">
+          <div class="h-label">${m.icon} ${m.name}</div>
+          <div class="h-val" style="color:${m.color}">${f$(val,2)}</div>
+          <div style="font-size:10px;color:var(--faint);margin-top:2px">${fn(m.oz,3)} oz @ ${f$(sp,2)}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="font-size:11px;margin-top:10px;display:flex;align-items:center;gap:6px">
+      <div class="dot ${isLive?'live':'err'}" style="width:6px;height:6px;border-radius:50%;background:${isLive?'var(--green)':'var(--gold)'}"></div>
+      <span style="color:${isLive?'var(--green)':'var(--gold)'}">
+        ${isLive?'Live spot prices':'Using last-known spot prices — tap ↻ on Overview to refresh'}
+      </span>
+    </div>
+  </div>
+
+  <!-- Gold/Silver spot price context -->
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim);margin-bottom:8px;font-weight:700">Today's Spot Prices</div>
+    ${metals.map(m=>{
+      const sp=spotPrices[m.id]||0;
+      const ch=metalChange24h[m.id]||0;
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:18px">${m.icon}</span>
+          <div><div style="font-weight:600">${m.name} (${m.symbol})</div>
+            <div style="font-size:10px;color:var(--faint)">per troy oz</div></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);font-weight:700;font-size:16px;color:${m.color}">${f$(sp,2)}</div>
+          ${isLive?`<div style="font-size:11px;font-family:var(--mono)" class="${ch>=0?'green':'red'}">${ch>=0?'▲':'▼'} ${Math.abs(ch).toFixed(2)}% 24h</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="font-size:10px;color:var(--faint);margin-top:8px">Gold/Silver ratio: ${spotPrices.silver>0?(spotPrices.gold/spotPrices.silver).toFixed(1):'-'}:1 · Historical avg ~60:1</div>
+  </div>
+
+  <!-- Individual metal cards -->
+  ${metals.map((m,i)=>{
+    const sp=spotPrices[m.id]||0;
+    const val=m.oz*sp;
+    const costBasis=m.oz*(m.avgCostOz||0);
+    const pl=costBasis>0?val-costBasis:0;
+    const plPct=costBasis>0?(pl/costBasis)*100:0;
+    return`
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div style="width:44px;height:44px;border-radius:12px;background:${m.color}22;border:1px solid ${m.color}55;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${m.icon}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:15px">${m.name}</div>
+          <div style="font-size:11px;color:var(--faint)">${m.symbol} · Physical bullion</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);font-weight:700;font-size:18px;color:${m.color}">${f$(val,2)}</div>
+          ${costBasis>0?`<div style="font-size:11px;font-family:var(--mono)" class="${clr(pl)}">${pl>=0?'+':''}${f$(pl,2)} (${fpp(plPct)})</div>`:'<div style="font-size:10px;color:var(--faint)">add avg cost to track P/L</div>'}
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="field">
+          <div class="field-label">Troy ounces held</div>
+          <input type="number" step="0.001" min="0" value="${m.oz}" onchange="updMetal(${i},'oz',this.value)">
+          <div style="font-size:10px;color:var(--faint);margin-top:3px">= ${fn(m.oz*31.1035,2)}g</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Avg cost/oz $ (optional)</div>
+          <input type="number" step="0.01" min="0" placeholder="0 = skip P/L" value="${m.avgCostOz||''}" onchange="updMetal(${i},'avgCostOz',this.value)">
+        </div>
+        <div class="field">
+          <div class="field-label">Spot price override $</div>
+          <input type="number" step="0.01" min="0" placeholder="${f$(sp,2).replace('$','')}" onchange="updMetalSpot('${m.id}',this.value)">
+          <div style="font-size:10px;color:var(--faint);margin-top:3px">${isLive?'Auto — clear to reset':'Manual mode'}</div>
+        </div>
+      </div>
+      <div class="field"><div class="field-label">Metal name (editable)</div>
+        <input type="text" value="${m.name}" onchange="updMetal(${i},'name',this.value)"></div>
+
+      <!-- Quick value table at different spot prices -->
+      <div style="background:var(--soft);border-radius:8px;padding:10px;margin-top:4px">
+        <div style="font-size:11px;font-weight:700;color:var(--faint);margin-bottom:6px;letter-spacing:.08em;text-transform:uppercase">Value at different spot prices</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:11px;font-family:var(--mono)">
+          ${[-20,-10,0,10,20,30].map(pct=>{
+            const adjPrice=sp*(1+pct/100);
+            const adjVal=m.oz*adjPrice;
+            return`<div style="text-align:center;padding:4px;background:${pct<0?'rgba(255,90,90,.08)':pct===0?'var(--panel)':'rgba(61,220,132,.08)'};border-radius:6px">
+              <div style="color:${pct<0?'var(--red)':pct===0?'var(--dim)':'var(--green)'};font-size:10px">${pct>=0?'+':''}${pct}%</div>
+              <div style="font-weight:600">${f$(adjVal,0)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('')}
+
+  <button class="btn btn-gold" onclick="addMetal()">+ Add metal</button>`;
+}
+
+function renderMortgage(){
+  const m=S.mortgage||{balance:575000,homeValue:750000,monthlyPayment:3570.60,apr:4.875,label:'Primary Residence'};
+  const equity=m.homeValue-m.balance;
+  const equityPct=m.homeValue>0?(equity/m.homeValue)*100:0;
+  const ltvPct=m.homeValue>0?(m.balance/m.homeValue)*100:0;
+  const monthlyInterest=m.balance*(m.apr/100)/12;
+  const monthlyPrincipal=m.monthlyPayment-monthlyInterest;
+  return`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--gold-a);border:1px solid var(--gold-b);display:flex;align-items:center;justify-content:center;font-size:20px">🏠</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:15px">${m.label}</div>
+        <div style="font-size:11px;color:var(--faint)">${m.apr}% APR fixed</div></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Home value</div><div class="h-val green">${f$(m.homeValue,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Loan balance</div><div class="h-val red">${f$(m.balance,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Equity</div><div class="h-val gold">${f$(equity,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">LTV ratio</div><div class="h-val">${ltvPct.toFixed(1)}%</div></div>
+    </div>
+    <div class="prog-track" style="margin-top:12px">
+      <div class="prog-fill" style="width:${Math.min(equityPct,100)}%;background:var(--gold)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-top:4px;font-family:var(--mono)">
+      <span>Equity ${equityPct.toFixed(1)}%</span><span>LTV ${ltvPct.toFixed(1)}%</span>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Payment Breakdown</div>
+    <div class="stat-grid" style="margin-bottom:12px">
+      <div class="stat-cell"><div class="h-label">Monthly payment</div><div class="h-val">${f$(m.monthlyPayment,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">→ Interest</div><div class="h-val red">${f$(monthlyInterest,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">→ Principal</div><div class="h-val green">${f$(monthlyPrincipal,2)}</div></div>
+      <div class="stat-cell"><div class="h-label">Annual interest</div><div class="h-val red">${f$(monthlyInterest*12,0)}</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--faint)">${f$(monthlyPrincipal,2)}/mo builds equity · ${f$(monthlyInterest,2)}/mo is interest cost</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px">Edit Details</div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Home value $</div>
+        <input type="number" step="1000" value="${m.homeValue}" onchange="updMortgage('homeValue',this.value)"></div>
+      <div class="field"><div class="field-label">Loan balance $</div>
+        <input type="number" step="100" value="${m.balance}" onchange="updMortgage('balance',this.value)"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Monthly payment $</div>
+        <input type="number" step="0.01" value="${m.monthlyPayment}" onchange="updMortgage('monthlyPayment',this.value)"></div>
+      <div class="field"><div class="field-label">APR %</div>
+        <input type="number" step="0.001" value="${m.apr}" onchange="updMortgage('apr',this.value)"></div>
+    </div>
+    <div class="field"><div class="field-label">Property label</div>
+      <input type="text" value="${m.label}" onchange="updMortgage('label',this.value)"></div>
+  </div>`;
+}
+
+function renderVehicles(){
+  const vehicles=S.vehicles||[];
+  const totalValue=vehicles.reduce((s,v)=>s+v.value,0);
+  return`
+  <div class="card card-sm">
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="h-label">Total vehicle value</div><div class="h-val green">${f$(totalValue,0)}</div></div>
+      <div class="stat-cell"><div class="h-label">Vehicles owned</div><div class="h-val">${vehicles.length}</div></div>
+    </div>
+  </div>
+  ${vehicles.map((v,i)=>`
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--blue-a);border:1px solid rgba(91,157,255,.3);display:flex;align-items:center;justify-content:center;font-size:20px">🚗</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:14px">${v.name}</div>
+        <div style="font-size:11px;color:var(--faint)">Owned outright${v.payment>0?' · has payment':''}</div></div>
+      <div style="font-family:var(--mono);font-weight:700;font-size:18px;color:var(--green)">${f$(v.value,0)}</div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Current value $</div>
+        <input type="number" step="100" value="${v.value}" onchange="updVehicle(${i},'value',this.value)"></div>
+      <div class="field"><div class="field-label">Monthly payment $</div>
+        <input type="number" step="1" placeholder="0 = paid off" value="${v.payment||''}" onchange="updVehicle(${i},'payment',this.value)"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><div class="field-label">Vehicle name</div>
+        <input type="text" value="${v.name}" onchange="updVehicle(${i},'name',this.value)"></div>
+      <div class="field"><div class="field-label">Loan APR % (if any)</div>
+        <input type="number" step="0.1" placeholder="0" value="${v.apr||''}" onchange="updVehicle(${i},'apr',this.value)"></div>
+    </div>
+  </div>`).join('')}
+  <button class="btn btn-gold" onclick="addVehicle()">+ Add vehicle</button>`;
+}
+
+function renderBudget(){
+  const b=S.budget||{income:{va:4303.62,workBiweekly:1441,custom:[]},expenses:{},customExpenses:[]};
+  const inc=b.income||{};
+  const exp=b.expenses||{};
+  const cExp=b.customExpenses||[];
+
+  const vaMonthly=Number(inc.va)||0;
+  const workMonthly=((Number(inc.workBiweekly)||0)*26)/12;
+  const customIncomeMonthly=(inc.custom||[]).reduce((s,r)=>s+(Number(r.amount)||0),0);
+  const totalIncome=vaMonthly+workMonthly+customIncomeMonthly;
+
+  const expenseItems=[
+    {key:'mortgage',  label:'Mortgage / Rent',  icon:'🏠', color:'var(--red)'},
+    {key:'electric',  label:'Electric',          icon:'⚡', color:'var(--gold)'},
+    {key:'carInsurance',label:'Car Insurance',   icon:'🚗', color:'var(--blue)'},
+    {key:'groceries', label:'Groceries',         icon:'🛒', color:'var(--green)'},
+    {key:'cellPhone', label:'Cell Phone',        icon:'📱', color:'var(--purple)'},
+    {key:'subscriptions',label:'Subscriptions', icon:'📺', color:'#E8A87C'},
+    {key:'misc',      label:'Miscellaneous',     icon:'🗂️', color:'var(--dim)'},
+  ];
+  const fixedTotal=expenseItems.reduce((s,e)=>s+(Number(exp[e.key]?.amount)||0),0);
+  const customTotal=cExp.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const totalExpenses=fixedTotal+customTotal;
+
+  // Savings correctly categorized:
+  // 457 + 401a are pre-deducted from paycheck (already out before net pay)
+  // Roth IRA + Brokerage come from net cash AFTER expenses
+  // Crypto dip buys + emergency are manual/variable
+  const savingsItems=[
+    {id:'roth',   label:'Roth IRA',          icon:'📈', color:'var(--green)',  amount:Number((b.savings||{}).rothActual)||0,
+     note:'goal: $625/mo when cash allows', target:S.monthlyRoth||625, postExpense:true},
+    {id:'brok',   label:'Brokerage',         icon:'📈', color:'var(--purple)', amount:Number((b.savings||{}).brokActual)||0,
+     note:'goal: $400/mo when cash allows', target:S.monthlyBrok||400, postExpense:true},
+    {label:'Roth 457 (CERF)',   icon:'💼', color:'var(--gold)',   amount:((S.roth457&&S.roth457.biweekly)||300)*26/12,
+     note:'pre-deducted from paycheck — not in your net pay', preDeducted:true},
+    {label:'401a (CERF)',       icon:'💼', color:'#A78BFA',       amount:((S.plan401a&&S.plan401a.biweekly)||16)*26/12,
+     note:'pre-deducted from paycheck — not in your net pay', preDeducted:true},
+    {id:'crypto', label:'Crypto (dip buys)', icon:'⬡', color:'#4FC3F7',       amount:Number((b.savings||{}).cryptoMonthly)||0,
+     note:'variable — enter this month\'s amount', target:0, postExpense:true, editable:'cryptoMonthly'},
+    {id:'emerg',  label:'Emergency / SGOV',  icon:'🛡️', color:'var(--blue)',   amount:Number((b.savings||{}).emergencyMonthly)||0,
+     note:'variable — enter this month\'s amount', target:0, postExpense:true, editable:'emergencyMonthly'},
+  ];
+  const cSav=(b.savings&&b.savings.custom)||[];
+  // Only post-expense savings count against net cash flow
+  const postExpenseSavings=savingsItems.filter(s=>s.postExpense).reduce((t,s)=>t+s.amount,0)
+    +cSav.reduce((t,r)=>t+(Number(r.amount)||0),0);
+  // Pre-deducted savings come out before net pay — tracked separately
+  const preDeductedSavings=savingsItems.filter(s=>s.preDeducted).reduce((t,s)=>t+s.amount,0);
+  const totalSavings=postExpenseSavings+preDeductedSavings;
+  const netMonthly=totalIncome-totalExpenses-postExpenseSavings; // true leftover from net pay
+  // Savings rate from net pay (apples-to-apples — both post-tax, post-deduction)
+  const savingsRateNet=totalIncome>0?(postExpenseSavings/totalIncome)*100:0;
+  // Estimate gross income to compute true all-in savings rate
+  // 457 biweekly + 401a biweekly are pre-tax deductions — add back to get closer to gross
+  const estimatedGross=totalIncome+preDeductedSavings; // conservative — doesn't add back taxes
+  const savingsRateTotal=estimatedGross>0?(totalSavings/estimatedGross)*100:0;
+  const expenseRate=totalIncome>0?(totalExpenses/totalIncome)*100:0;
+
+  return`
+  <!-- Income -->
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px;color:var(--green)">Monthly Income</div>
+    <div class="field">
+      <div class="field-label">VA Disability benefit $/mo</div>
+      <input type="number" step="0.01" value="${inc.va}" onchange="updBudgetIncome('va',this.value)">
+      <div style="font-size:10px;color:var(--faint);margin-top:3px">Tax-free · updates automatically with COLA in Goals → VA</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Work net pay (biweekly $)</div>
+      <input type="number" step="1" value="${inc.workBiweekly}" onchange="updBudgetIncome('workBiweekly',this.value)">
+      <div style="font-size:10px;color:var(--faint);margin-top:3px">= ${f$(workMonthly,2)}/mo (26 periods/yr ÷ 12)</div>
+    </div>
+    ${(inc.custom||[]).map((r,i)=>`
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px">
+      <div style="flex:1"><div class="field-label">Label</div>
+        <input type="text" value="${r.label}" onchange="updBudgetCustomIncome(${i},'label',this.value)"></div>
+      <div style="width:100px"><div class="field-label">$/mo</div>
+        <input type="number" value="${r.amount}" onchange="updBudgetCustomIncome(${i},'amount',this.value)"></div>
+      <button class="x-btn" onclick="rmBudgetCustomIncome(${i})">✕</button>
+    </div>`).join('')}
+    <button class="btn btn-soft btn-sm" style="margin-bottom:10px" onclick="addBudgetCustomIncome()">+ Add income</button>
+    <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700">Total monthly income</span>
+      <span style="font-family:var(--mono);font-weight:700;font-size:18px;color:var(--green)">${f$(totalIncome,2)}</span>
+    </div>
+  </div>
+
+  <!-- Expenses -->
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px;color:var(--red)">Monthly Expenses</div>
+    ${expenseItems.map(e=>{
+      const cur=exp[e.key]||{label:e.label,amount:0};
+      const pct=totalIncome>0?((Number(cur.amount)||0)/totalIncome)*100:0;
+      return`<div style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px">${e.icon} ${e.label}</span>
+          <span style="font-family:var(--mono);font-size:12px;color:${e.color};font-weight:600">${f$(Number(cur.amount)||0,2)}</span>
+        </div>
+        <input type="number" step="0.01" min="0" placeholder="0.00" value="${cur.amount||''}" onchange="updBudgetExpense('${e.key}',this.value)">
+        ${Number(cur.amount)>0?`<div class="prog-track" style="margin-top:4px"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${e.color}"></div></div>
+        <div style="font-size:10px;color:var(--faint);margin-top:2px">${pct.toFixed(1)}% of income</div>`:''}
+      </div>`;
+    }).join('')}
+
+    ${cExp.map((e,i)=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:4px">
+        <div style="flex:1"><div class="field-label">Custom expense</div>
+          <input type="text" value="${e.label}" onchange="updBudgetCustomExp(${i},'label',this.value)"></div>
+        <div style="width:100px"><div class="field-label">$/mo</div>
+          <input type="number" step="0.01" value="${e.amount}" onchange="updBudgetCustomExp(${i},'amount',this.value)"></div>
+        <button class="x-btn" onclick="rmBudgetCustomExp(${i})">✕</button>
+      </div>
+    </div>`).join('')}
+    <button class="btn btn-soft btn-sm" style="margin-bottom:10px" onclick="addBudgetCustomExp()">+ Add expense</button>
+    <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700">Total monthly expenses</span>
+      <span style="font-family:var(--mono);font-weight:700;font-size:18px;color:var(--red)">${f$(totalExpenses,2)}</span>
+    </div>
+  </div>
+
+  <!-- Savings -->
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:4px;color:var(--blue)">Savings + Investments</div>
+    <div style="font-size:11px;color:var(--faint);margin-bottom:14px">Update this month's actual amounts — Roth IRA and brokerage vary since they come from cash after expenses.</div>
+
+    <!-- Pre-deducted from paycheck — informational only -->
+    <div style="background:var(--soft);border-radius:10px;padding:10px;margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px">✓ Already deducted from your paycheck</div>
+      <div style="font-size:11px;color:var(--faint);margin-bottom:8px">These come out before your net pay — they don't affect your monthly cash flow.</div>
+      ${savingsItems.filter(s=>s.preDeducted).map(s=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">
+        <span style="font-size:12px">${s.icon} ${s.label}</span>
+        <span style="font-family:var(--mono);font-weight:600;color:${s.color}">${f$(s.amount,2)}/mo</span>
+      </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;font-size:11px;padding-top:8px;color:var(--dim)">
+        <span>Total pre-deducted</span>
+        <span style="font-family:var(--mono);font-weight:700;color:var(--gold)">${f$(preDeductedSavings,2)}/mo</span>
+      </div>
+    </div>
+
+    <!-- Variable / post-expense — editable actual amounts -->
+    <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:8px">💸 Paid from cash after expenses (variable — update each month)</div>
+    ${savingsItems.filter(s=>s.postExpense).map(s=>{
+      const pct=totalIncome>0?(s.amount/totalIncome)*100:0;
+      const editInput=s.editable
+        ?`<input type="number" step="0.01" min="0" placeholder="this month's amount" value="${s.amount||''}" onchange="updBudgetSavings('${s.editable}',this.value)">`
+        :`<input type="number" step="0.01" min="0" placeholder="this month's actual amount" value="${s.amount||''}" onchange="updBudgetSavingsPost('${s.id}',this.value)">`;
+      const progBar=s.amount>0
+        ?`<div class="prog-track" style="margin-top:4px"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${s.color}"></div></div><div style="font-size:10px;color:var(--faint);margin-top:2px">${pct.toFixed(1)}% of income · target ${f$(s.target||0,0)}/mo</div>`
+        :'';
+      return`<div style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px">${s.icon} ${s.label}</span>
+          <span style="font-family:var(--mono);font-size:13px;color:${s.amount>0?s.color:'var(--faint)'};font-weight:700">${s.amount>0?f$(s.amount,2):f$(s.target||0,2)+' target'}</span>
+        </div>
+        <div style="font-size:10px;color:var(--faint);margin-bottom:4px">${s.note}</div>
+        ${editInput}${progBar}
+      </div>`;
+    }).join('')}
+
+    ${cSav.map((r,i)=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1"><div class="field-label">Label</div>
+          <input type="text" value="${r.label}" onchange="updBudgetCustomSavings(${i},'label',this.value)"></div>
+        <div style="width:100px"><div class="field-label">$/mo</div>
+          <input type="number" step="0.01" value="${r.amount}" onchange="updBudgetCustomSavings(${i},'amount',this.value)"></div>
+        <button class="x-btn" onclick="rmBudgetCustomSavings(${i})">✕</button>
+      </div>
+    </div>`).join('')}
+    <button class="btn btn-soft btn-sm" style="margin-bottom:12px" onclick="addBudgetCustomSavings()">+ Add savings line</button>
+    <div style="border-top:1px solid var(--line);padding-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-weight:700">From-cash savings this month</span>
+        <span style="font-family:var(--mono);font-weight:700;font-size:16px;color:var(--blue)">${f$(postExpenseSavings,2)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim)">
+        <span>+ Pre-deducted (457 + 401a)</span>
+        <span style="font-family:var(--mono);color:var(--gold)">${f$(preDeductedSavings,2)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding-top:8px;border-top:1px solid var(--line);margin-top:8px">
+        <span>Total saved/invested</span>
+        <span style="font-family:var(--mono);color:var(--green)">${f$(totalSavings,2)}/mo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:14px">Monthly Summary</div>
+
+    <!-- Stacked bar: expenses / savings / leftover -->
+    ${totalIncome>0?`
+    <div style="margin-bottom:14px">
+      <div style="height:12px;border-radius:99px;overflow:hidden;display:flex;gap:1px;background:var(--line)">
+        <div style="width:${Math.min(expenseRate,100)}%;background:var(--red);border-radius:99px 0 0 99px;transition:width .4s"></div>
+        <div style="width:${Math.min(savingsRateNet,100-expenseRate)}%;background:var(--green);transition:width .4s"></div>
+        <div style="flex:1;background:var(--soft)"></div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:10px;margin-top:6px">
+        <span><span style="color:var(--red)">■</span> Expenses ${expenseRate.toFixed(1)}%</span>
+        <span><span style="color:var(--green)">■</span> From-cash savings ${savingsRateNet.toFixed(1)}%</span>
+        <span style="color:var(--faint)">■ Unallocated ${Math.max(100-expenseRate-savingsRateNet,0).toFixed(1)}%</span>
+      </div>
+    </div>`:''}
+
+    ${[
+      {label:'Total income (net)',    val:totalIncome,     color:'var(--green)'},
+      {label:'Total expenses',        val:-totalExpenses,  color:'var(--red)'},
+      {label:'From-cash savings',     val:-postExpenseSavings, color:'var(--blue)'},
+    ].map(r=>`
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+      <span>${r.label}</span>
+      <span style="font-family:var(--mono);font-weight:600;color:${r.color}">${r.val>=0?'+':''}${f$(r.val,2)}</span>
+    </div>`).join('')}
+
+    <div style="display:flex;justify-content:space-between;padding-top:12px;align-items:center">
+      <span style="font-weight:700;font-size:16px">Unallocated / leftover</span>
+      <span style="font-family:var(--mono);font-weight:700;font-size:22px;color:${netMonthly>=0?'var(--gold)':'var(--red)'}">${netMonthly>=0?'+':''}${f$(netMonthly,2)}</span>
+    </div>
+    <div style="font-size:11px;color:var(--faint);margin-top:4px">
+      ${netMonthly>0?'Available for additional savings, debt payoff, or spending':'Budget is over — review expenses or increase income'}
+    </div>
+
+    <!-- Two savings rates explained -->
+    <div style="margin-top:14px;background:var(--soft);border-radius:10px;padding:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:10px">Savings rates</div>
+
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <div>
+            <div style="font-size:12px;font-weight:600">From net pay</div>
+            <div style="font-size:10px;color:var(--faint)">Roth IRA + Brokerage + variable — what you actively choose to save from take-home</div>
+          </div>
+          <span style="font-family:var(--mono);font-weight:700;font-size:16px;color:${savingsRateNet>=20?'var(--green)':savingsRateNet>=10?'var(--gold)':'var(--red)'};white-space:nowrap;padding-left:10px">${savingsRateNet.toFixed(1)}%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(savingsRateNet,100)}%;background:${savingsRateNet>=20?'var(--green)':savingsRateNet>=10?'var(--gold)':'var(--red)'}"></div></div>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <div>
+            <div style="font-size:12px;font-weight:600">All-in (incl. payroll deductions)</div>
+            <div style="font-size:10px;color:var(--faint)">Adds 457 + 401a deducted before pay — against estimated pre-deduction income</div>
+          </div>
+          <span style="font-family:var(--mono);font-weight:700;font-size:16px;color:${savingsRateTotal>=20?'var(--green)':savingsRateTotal>=10?'var(--gold)':'var(--red)'};white-space:nowrap;padding-left:10px">${savingsRateTotal.toFixed(1)}%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(savingsRateTotal,100)}%;background:${savingsRateTotal>=20?'var(--green)':savingsRateTotal>=10?'var(--gold)':'var(--red)'}"></div></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:11px;padding-top:8px;border-top:1px solid var(--line)">
+        <span style="color:var(--dim)">Total saved/invested annually</span>
+        <span style="font-family:var(--mono);font-weight:700;color:var(--green)">${f$(totalSavings*12,0)}/yr</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+
+function renderNetWorth(){
+  const cards=S.creditCards||[];
+  const checking=S.checking||[];
+  const mort=S.mortgage||{balance:575000,homeValue:750000};
+  const vehicles=S.vehicles||[];
+  const cr=computeCrypto(),ro=computeRoth(),br=computeBrok();
+  const r457=(S.roth457&&S.roth457.balance)||0;
+  const a401=(S.plan401a&&S.plan401a.balance)||0;
+  const metals=S.preciousMetals||[];
+  const metalValue=metals.reduce((s,m)=>s+(m.oz*(liveMetals[m.id]||0)),0);
+  const assets={
+    '🏠 Home':mort.homeValue||750000,
+    '🚗 Vehicles':vehicles.reduce((s,v)=>s+v.value,0),
+    '⬡ Crypto':cr.reduce((s,r)=>s+r.value,0),
+    '📈 Roth IRA':ro.reduce((s,r)=>s+r.value,0),
+    '📈 Brokerage':br.reduce((s,r)=>s+r.value,0),
+    '💼 Roth 457':r457,
+    '💼 401a':a401,
+    '⚜️ Gold & Silver':metalValue,
+    '💵 Cash':checking.reduce((s,a)=>s+a.balance,0),
+  };
+  const liabilities={
+    '🏠 Mortgage':mort.balance,
+    '💳 Credit Cards':cards.reduce((s,c)=>s+c.balance,0),
+  };
+  const totalAssets=Object.values(assets).reduce((s,v)=>s+v,0);
+  const totalLiab=Object.values(liabilities).reduce((s,v)=>s+v,0);
+  const netWorth=totalAssets-totalLiab;
+  const assetColors=['var(--gold)','var(--blue)','#4FC3F7','var(--green)','#A78BFA','var(--gold)','#A78BFA','var(--dim)'];
+  return`
+  <div class="card" style="text-align:center;padding:20px">
+    <div class="h-label" style="margin-bottom:6px">Total Net Worth</div>
+    <div style="font-family:var(--mono);font-size:36px;font-weight:700;color:${netWorth>=0?'var(--green)':'var(--red)'}">${netWorth>=0?'+':''}${f$(netWorth,0)}</div>
+    <div style="font-size:12px;color:var(--faint);margin-top:4px">Assets ${f$(totalAssets,0)} − Liabilities ${f$(totalLiab,0)}</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px;color:var(--green)">Assets</div>
+    ${Object.entries(assets).map(([label,val],i)=>{
+      if(val<=0)return'';
+      const pct=totalAssets>0?(val/totalAssets)*100:0;
+      return`<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:13px">${label}</span>
+          <span style="font-family:var(--mono);font-weight:600;color:${assetColors[i%assetColors.length]}">${f$(val,0)}</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${assetColors[i%assetColors.length]}"></div></div>
+        <div style="font-size:10px;color:var(--faint);margin-top:2px;text-align:right">${pct.toFixed(1)}% of assets</div>
+      </div>`;
+    }).join('')}
+    <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between">
+      <span style="font-weight:700">Total assets</span>
+      <span style="font-family:var(--mono);font-weight:700;color:var(--green)">${f$(totalAssets,0)}</span>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:12px;color:var(--red)">Liabilities</div>
+    ${Object.entries(liabilities).map(([label,val])=>{
+      if(val<=0)return'';
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px">${label}</span>
+        <span style="font-family:var(--mono);font-weight:600;color:var(--red)">${f$(val,0)}</span>
+      </div>`;
+    }).join('')}
+    <div style="padding-top:10px;display:flex;justify-content:space-between">
+      <span style="font-weight:700">Total liabilities</span>
+      <span style="font-family:var(--mono);font-weight:700;color:var(--red)">${f$(totalLiab,0)}</span>
+    </div>
+  </div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim)">
+      <div style="font-weight:700;color:var(--text);margin-bottom:8px">Key ratios</div>
+      ${[
+        {label:'Debt-to-asset ratio',val:`${totalAssets>0?((totalLiab/totalAssets)*100).toFixed(1):0}%`,note:'Under 40% is healthy'},
+        {label:'Home equity',val:`${mort.homeValue>0?(((mort.homeValue-mort.balance)/mort.homeValue)*100).toFixed(1):0}%`,note:'Equity as % of home value'},
+        {label:'Debt-free net worth (excl. mortgage)',val:`${f$(netWorth+mort.balance,0)}`,note:'If mortgage excluded from liabilities'},
+      ].map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)">
+        <div><div style="font-size:12px">${r.label}</div><div style="font-size:10px;color:var(--faint)">${r.note}</div></div>
+        <span style="font-family:var(--mono);font-weight:700;color:var(--gold)">${r.val}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// SETTINGS PAGE
+// ============================================================
+function renderSettings(){
+  document.getElementById('settings-content').innerHTML=`
+  <div class="sect-label">Quick Edit — All Positions</div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim)">All position data is also editable inline on the Crypto and Stocks pages. Changes save automatically to this device.</div>
+  </div>
+  <div class="sect-label" style="margin-top:4px">Monthly Contributions</div>
+  <div class="card">
+    <div class="row2">
+      <div class="field"><div class="field-label">Roth IRA $/mo</div>
+        <input type="number" value="${S.monthlyRoth}" onchange="updMonthly('roth',this.value)"></div>
+      <div class="field"><div class="field-label">Brokerage $/mo</div>
+        <input type="number" value="${S.monthlyBrok}" onchange="updMonthly('brok',this.value)"></div>
+    </div>
+  </div>
+  <div class="sect-label" style="margin-top:4px">Data & Privacy</div>
+  <div class="card card-sm">
+    <div style="font-size:12px;color:var(--dim);margin-bottom:10px">All data is stored only on this device. No accounts, no cloud sync, no tracking.</div>
+    <button class="btn btn-red btn-sm" onclick="clearData()">Clear all saved data</button>
+  </div>`;
+}
+
+// ============================================================
+// MUTATORS
+// ============================================================
+window.updCrypto=(id,f,v)=>{S.crypto[id][f]=Number(v)||0;save();renderAll();};
+window.updStock=(id,f,v)=>{S.stocks[id][f]=Number(v)||0;save();renderAll();};
+
+// Custom positions — Roth IRA
+window.addCustomStock=(acct)=>{
+  const key=acct==='roth'?'customStocksRoth':'customStocksBrok';
+  if(!S[key])S[key]=[];
+  const colors=['#3DDC84','#5B9DFF','#F2B23E','#A78BFA','#4FC3F7','#FF8A80'];
+  S[key].push({id:'custom_'+Date.now(),ticker:'',name:'',shares:0,avgCost:0,manualPrice:0,color:colors[S[key].length%colors.length]});
+  save();renderInvestPage();
+};
+window.updCustomStock=(acct,i,key,v)=>{
+  const arr=acct==='roth'?S.customStocksRoth:S.customStocksBrok;
+  if(!arr||!arr[i])return;
+  arr[i][key]=key==='ticker'||key==='name'||key==='color'?v:Number(v)||0;
+  save();renderInvestPage();renderOverview();
+};
+window.rmCustomStock=(acct,i)=>{
+  const arr=acct==='roth'?S.customStocksRoth:S.customStocksBrok;
+  if(arr)arr.splice(i,1);
+  save();renderInvestPage();renderOverview();
+};
+
+// Custom positions — Crypto
+window.addCustomCoin=()=>{
+  if(!S.customCoins)S.customCoins=[];
+  const colors=['#F7931A','#8C9EFF','#4FC3F7','#B388FF','#FFCA28','#EF5350'];
+  S.customCoins.push({id:'ccoin_'+Date.now(),label:'',name:'',amount:0,avgCost:0,manualPrice:0,color:colors[S.customCoins.length%colors.length]});
+  save();renderInvestPage();
+};
+window.updCustomCoin=(i,key,v)=>{
+  if(!S.customCoins||!S.customCoins[i])return;
+  S.customCoins[i][key]=key==='label'||key==='name'||key==='color'?v:Number(v)||0;
+  save();renderInvestPage();renderOverview();
+};
+window.rmCustomCoin=(i)=>{
+  if(S.customCoins)S.customCoins.splice(i,1);
+  save();renderInvestPage();renderOverview();
+};
+window.updCard=(i,key,v)=>{
+  if(!S.creditCards)return;
+  S.creditCards[i][key]=key==='name'||key==='issuer'?v:Number(v)||0;
+  save();renderCreditPage();
+};
+window.addCard=()=>{
+  if(!S.creditCards)S.creditCards=[];
+  S.creditCards.push({id:'card'+Date.now(),name:'New Card',issuer:'Bank',balance:0,limit:5000,color:'#888888',apr:0});
+  save();renderCreditPage();
+};
+window.updChecking=(i,key,v)=>{
+  if(!S.checking)return;
+  S.checking[i][key]=key==='balance'?Number(v)||0:v;
+  save();renderCreditPage();
+};
+window.addChecking=()=>{
+  if(!S.checking)S.checking=[];
+  S.checking.push({id:'chk'+Date.now(),name:'New Account',lastFour:'0000',balance:0});
+  save();renderCreditPage();
+};
+window.updMetal=(i,key,v)=>{
+  if(!S.preciousMetals)return;
+  S.preciousMetals[i][key]=key==='name'?v:Number(v)||0;
+  save();renderCreditPage();
+};
+window.updMetalSpot=(id,v)=>{
+  if(v===''||v==null){liveMetals[id]={gold:4356.62,silver:70.57}[id];}
+  else{liveMetals[id]=Number(v)||0;}
+  renderCreditPage();
+};
+window.addMetal=()=>{
+  if(!S.preciousMetals)S.preciousMetals=[];
+  S.preciousMetals.push({id:'metal'+Date.now(),name:'Platinum',symbol:'XPT',oz:0,avgCostOz:0,color:'#E5E4E2',icon:'🪙'});
+  save();renderCreditPage();
+};
+window.updMortgage=(key,v)=>{
+  if(!S.mortgage)S.mortgage={balance:575000,homeValue:750000,monthlyPayment:3570.60,apr:4.875,label:'Primary Residence'};
+  S.mortgage[key]=key==='label'?v:Number(v)||0;
+  save();renderCreditPage();
+};
+window.updVehicle=(i,key,v)=>{
+  if(!S.vehicles)return;
+  S.vehicles[i][key]=key==='name'?v:Number(v)||0;
+  save();renderCreditPage();
+};
+window.addVehicle=()=>{
+  if(!S.vehicles)S.vehicles=[];
+  S.vehicles.push({id:'veh'+Date.now(),name:'New Vehicle',value:0,payment:0,apr:0});
+  save();renderCreditPage();
+};
+window.updBudgetIncome=(key,v)=>{
+  if(!S.budget)S.budget={income:{va:4303.62,workBiweekly:1441,custom:[]},expenses:{},customExpenses:[]};
+  S.budget.income[key]=Number(v)||0;save();renderCreditPage();
+};
+window.updBudgetCustomIncome=(i,key,v)=>{
+  if(!S.budget||!S.budget.income.custom)return;
+  S.budget.income.custom[i][key]=key==='amount'?Number(v)||0:v;save();renderCreditPage();
+};
+window.addBudgetCustomIncome=()=>{
+  if(!S.budget)S.budget={income:{va:4303.62,workBiweekly:1441,custom:[]},expenses:{},customExpenses:[]};
+  if(!S.budget.income.custom)S.budget.income.custom=[];
+  S.budget.income.custom.push({label:'Other income',amount:0});save();renderCreditPage();
+};
+window.rmBudgetCustomIncome=(i)=>{S.budget.income.custom.splice(i,1);save();renderCreditPage();};
+window.updBudgetExpense=(key,v)=>{
+  if(!S.budget)S.budget={income:{va:4303.62,workBiweekly:1441,custom:[]},expenses:{},customExpenses:[]};
+  if(!S.budget.expenses[key])S.budget.expenses[key]={label:key,amount:0};
+  S.budget.expenses[key].amount=Number(v)||0;save();renderCreditPage();
+};
+window.updBudgetCustomExp=(i,key,v)=>{
+  if(!S.budget||!S.budget.customExpenses)return;
+  S.budget.customExpenses[i][key]=key==='amount'?Number(v)||0:v;save();renderCreditPage();
+};
+window.addBudgetCustomExp=()=>{
+  if(!S.budget)S.budget={income:{va:4303.62,workBiweekly:1441,custom:[]},expenses:{},customExpenses:[]};
+  if(!S.budget.customExpenses)S.budget.customExpenses=[];
+  S.budget.customExpenses.push({label:'New expense',amount:0});save();renderCreditPage();
+};
+window.rmBudgetCustomExp=(i)=>{S.budget.customExpenses.splice(i,1);save();renderCreditPage();};
+window.updBudgetSavings=(key,v)=>{
+  if(!S.budget.savings)S.budget.savings={cryptoMonthly:0,emergencyMonthly:0,rothActual:0,brokActual:0,custom:[]};
+  S.budget.savings[key]=Number(v)||0;save();renderCreditPage();
+};
+window.updBudgetSavingsPost=(id,v)=>{
+  if(!S.budget.savings)S.budget.savings={cryptoMonthly:0,emergencyMonthly:0,rothActual:0,brokActual:0,custom:[]};
+  const keyMap={roth:'rothActual',brok:'brokActual'};
+  if(keyMap[id])S.budget.savings[keyMap[id]]=Number(v)||0;
+  save();renderCreditPage();
+};
+window.updBudgetCustomSavings=(i,key,v)=>{
+  if(!S.budget||!S.budget.savings||!S.budget.savings.custom)return;
+  S.budget.savings.custom[i][key]=key==='amount'?Number(v)||0:v;save();renderCreditPage();
+};
+window.addBudgetCustomSavings=()=>{
+  if(!S.budget)S.budget={income:{va:4303.62,workBiweekly:1441,custom:[]},expenses:{},savings:{cryptoMonthly:0,emergencyMonthly:0,custom:[]},customExpenses:[]};
+  if(!S.budget.savings)S.budget.savings={cryptoMonthly:0,emergencyMonthly:0,custom:[]};
+  if(!S.budget.savings.custom)S.budget.savings.custom=[];
+  S.budget.savings.custom.push({label:'Other savings',amount:0});save();renderCreditPage();
+};
+window.rmBudgetCustomSavings=(i)=>{S.budget.savings.custom.splice(i,1);save();renderCreditPage();};
+window.updRoth457=(key,v)=>{
+  if(!S.roth457)S.roth457={balance:6034.62,biweekly:300,rate:7};
+  S.roth457[key]=Number(v)||0;save();renderInvestPage();
+};
+window.upd457Biweekly=(v)=>{
+  if(!S.roth457)S.roth457={balance:6034.62,biweekly:300,rate:7};
+  S.roth457.biweekly=Number(v)||0;save();renderInvestPage();
+};
+window.updPlan401a=(key,v)=>{
+  if(!S.plan401a)S.plan401a={balance:5283.93,biweekly:16,annualMatch:842,rate:7};
+  S.plan401a[key]=Number(v)||0;save();renderInvestPage();
+};
+window.updStockOverride=(id,v)=>{
+  if(v===''||v==null){delete stockOverrides[id];}
+  else{stockOverrides[id]=v;}
+  renderAll();
+};
+window.updWhatif=(id,v)=>{S.whatif[id]=v;save();renderInvestPage();};
+window.setStakeYears=(y)=>{S.stakeYears=y;save();renderInvestPage();};
+window.updSell=(i,f,v)=>{S.sellRows[i][f]=f==='coin'?v:Number(v)||0;save();renderInvestPage();};
+window.addSell=()=>{S.sellRows.push({coin:'xrp',amount:0,price:2.5});save();renderInvestPage();};
+window.rmSell=(i)=>{S.sellRows.splice(i,1);save();renderInvestPage();};
+window.updProjTarget=(id,k,v)=>{S.proj.crypto.targets[id][k]=Number(v)||0;save();renderInvestPage();};
+window.setProjYears=(y)=>{S.proj.crypto.years=y;save();renderInvestPage();};
+window.setStockProjYears=(y)=>{S.proj.stocks.years=y;save();renderProjPage();};
+window.updStockRate=(acct,v)=>{S.proj.stocks.rate[acct]=Number(v)||0;save();renderProjPage();};
+window.updMonthly=(acct,v)=>{
+  if(acct==='roth')S.monthlyRoth=Number(v)||0;
+  else S.monthlyBrok=Number(v)||0;
+  save();renderProjPage();
+};
+window.updPhase=(acct,key,v)=>{
+  if(!S.proj.stocks.phases)S.proj.stocks.phases={
+    roth:{stopContribAge:0,withdrawAge:0,withdrawMonthly:0,withdrawPct:4,withdrawMode:'pct'},
+    brok:{stopContribAge:0,withdrawAge:0,withdrawMonthly:0,withdrawPct:4,withdrawMode:'pct'}
+  };
+  if(!S.proj.stocks.phases[acct])S.proj.stocks.phases[acct]={stopContribAge:0,withdrawAge:0,withdrawMonthly:0,withdrawPct:4,withdrawMode:'pct'};
+  S.proj.stocks.phases[acct][key]=key==='withdrawMode'?v:(Number(v)||0);
+  save();renderProjPage();
+};
+window.upd457Biweekly=(v)=>{
+  if(!S.roth457)S.roth457={balance:6034.62,biweekly:300,rate:7};
+  S.roth457.biweekly=Number(v)||0;save();renderProjPage();
+};
+window.setAllocMode=(m)=>{S.allocMode=m;save();renderInvestPage();};
+window.setAllocDeposit=(v)=>{S.allocDeposit=Number(v)||0;save();renderInvestPage();};
+window.updAlloc=(mode,id,v)=>{
+  const key=mode==='roth'?'allocSplit':'allocBrok';
+  S[key][id]=Number(v)||0;save();renderInvestPage();
+};
+window.updGoal=(key,v)=>{
+  S.goals[key]=isNaN(Number(v))?v:Number(v);
+  save();renderGoalsPage();
+};
+window.updGoalNested=(section,key,v)=>{
+  S.goals[section][key]=isNaN(Number(v))?v:Number(v);
+  save();renderGoalsPage();
+};
+window.updSSType=(type)=>{
+  if(!S.goals.ss)S.goals.ss={type:'ssdi',drawAge:48,pia:2412,approved:false,customAmount:0,note:''};
+  S.goals.ss.type=type;save();renderGoalsPage();
+};
+window.updSSField=(key,v)=>{
+  if(!S.goals.ss)S.goals.ss={type:'ssdi',drawAge:48,pia:2412,approved:false,customAmount:0,note:''};
+  S.goals.ss[key]=key==='approved'?(v==='true'||v===true):isNaN(Number(v))?v:Number(v);
+  save();renderGoalsPage();
+};
+window.addCustomGoal=()=>{
+  if(!S.goals.customGoals)S.goals.customGoals=[];
+  S.goals.customGoals.push({label:'New Goal',targetAge:50,minAmount:100000,maxAmount:200000,excludeAccounts:['crypto']});
+  save();renderGoalsPage();
+};
+window.rmCustomGoal=(i)=>{
+  S.goals.customGoals.splice(i,1);save();renderGoalsPage();
+};
+window.updCustomGoal=(i,key,v)=>{
+  if(!S.goals.customGoals)S.goals.customGoals=[];
+  S.goals.customGoals[i][key]=isNaN(Number(v))||key==='label'?v:Number(v);
+  save();renderGoalsPage();
+};
+window.toggleGoalAccount=(i,acct)=>{
+  if(!S.goals.customGoals)return;
+  const g=S.goals.customGoals[i];
+  if(!g.excludeAccounts)g.excludeAccounts=[];
+  const idx=g.excludeAccounts.indexOf(acct);
+  if(idx>=0)g.excludeAccounts.splice(idx,1);
+  else g.excludeAccounts.push(acct);
+  save();renderGoalsPage();
+};
+window.updPhaseout=(i,key,v)=>{
+  S.goals.va.phaseouts[i][key]=Number(v)||0;
+  save();renderGoalsPage();
+};
+window.addPhaseout=()=>{
+  S.goals.va.phaseouts.push({age:46,amount:110});
+  save();renderGoalsPage();
+};
+window.rmPhaseout=(i)=>{
+  S.goals.va.phaseouts.splice(i,1);
+  save();renderGoalsPage();
+};
+window.addCustomIncome=()=>{
+  S.goals.customIncome.push({label:'Other income',amount:0});
+  save();renderGoalsPage();
+};
+window.rmCustomIncome=(i)=>{
+  S.goals.customIncome.splice(i,1);
+  save();renderGoalsPage();
+};
+window.updCustomIncome=(i,key,v)=>{
+  S.goals.customIncome[i][key]=key==='amount'?Number(v)||0:v;
+  save();renderGoalsPage();
+};
+window.clearData=async()=>{
+  if(confirm('Clear all saved data? This cannot be undone.')){
+    try{await window.storage.delete('travis-finance-v2');}catch(e){}
+    toast('Data cleared — reload to reset');
+  }
+};
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+window.goalsTab=(t,el)=>{
+  goalsTabActive=t;
+  document.querySelectorAll('#page-goals .itab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderGoalsPage();
+};
+
+function renderGoalsPage(){
+  const el=document.getElementById('goals-content');
+  if(!el)return;
+  if(goalsTabActive==='crypto') el.innerHTML=renderGoalsCrypto();
+  else if(goalsTabActive==='age40') el.innerHTML=renderGoalsAge40();
+  else if(goalsTabActive==='va') el.innerHTML=renderGoalsVA();
+  else if(goalsTabActive==='income') el.innerHTML=renderGoalsIncome();
+  else if(goalsTabActive==='ssdi') el.innerHTML=renderGoalsSSdi();
+  else if(goalsTabActive==='cerf') el.innerHTML=renderGoalsCerf();
+}
+
+function renderProjPage(){
+  const el=document.getElementById('proj-content');
+  if(!el)return;
+  el.innerHTML=renderStockProj();
+  drawStockChart();
+}
+
+window.gotoPage=(id,btn)=>{
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const page=document.getElementById('page-'+id);
+  if(!page)return;
+  page.classList.add('active');
+  if(btn)btn.classList.add('active');
+  document.getElementById('scrollArea').scrollTop=0;
+  if(id==='invest')      renderInvestPage();
+  else if(id==='proj')   renderProjPage();
+  else if(id==='budget') renderBudgetPage();
+  else if(id==='credit') renderCreditPage();
+  else if(id==='goals')  renderGoalsPage();
+  else if(id==='settings')renderSettings();
+  else renderOverview();
+};
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(async()=>{
+  await loadState();
+  renderOverview();
+  await fetchAll();
+})();
+setInterval(fetchAll,90000);
+//]]>
+</script>
+</body>
+</html>
